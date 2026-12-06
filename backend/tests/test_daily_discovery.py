@@ -377,3 +377,9 @@ def test_general_application_essay_is_proven_on_the_colleges_page(monkeypatch):
     assert "not found" in dd.general_app_essay_problem({**c, "essay_source_quote": "Your essay must be 500 words."})
     assert dd.general_app_essay_problem({**c, "essay_required": False}).startswith("essay_source_url is only")
     assert dd.general_app_essay_problem(good_candidate()) is None  # ordinary listings are untouched
+
+
+def test_statement_of_educational_goals_counts_as_written_answer():
+    from scraper.daily_discovery import essay_mismatch
+    page = "Recipients are selected on the basis of a statement of educational and career goals and objectives."
+    assert essay_mismatch(True, page) is None

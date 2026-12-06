@@ -386,7 +386,7 @@ def fee_red_flag(page_lower: str) -> str | None:
 # (an essay, personal statement, or a describe/explain/tell-us question).
 # A one-word or yes/no question, an upload, or a reference is not one.
 ESSAY_WORDS = re.compile(
-    r"(?<!no )\bessays?\b|personal statement|statement of (purpose|need|goals|intent|career|financial)|"
+    r"(?<!no )\bessays?\b|personal statement|statement of (purpose|need|goals|intent|career|financial|educational)|"
     r"letter (explaining|describing|stating|detailing)|short answers?|written (response|statement)|"
     r"\b\d{2,4}\s*(-|to)?\s*\d{0,4}\s*words?\b|words or (less|fewer)",
     re.IGNORECASE,
@@ -750,9 +750,12 @@ def run(
             c = o.candidate
 
             o.reasons = validate_fields(c, today)
+            # The app shows the launch states' awards plus national ones (no
+            # state limit); another state's award would never be seen.
             focus = app.config.get("FOCUS_STATES") or []
-            if focus and not set(focus) & {str(x).upper() for x in (c.get("states") or [])}:
-                o.reasons.append(f"not limited to {'/'.join(focus)} students; the app only shows scholarships for those states right now")
+            cand_states = {str(x).upper() for x in (c.get("states") or [])}
+            if focus and cand_states and not set(focus) & cand_states:
+                o.reasons.append(f"only for {'/'.join(sorted(cand_states))} students; the app only shows {'/'.join(focus)} and national scholarships")
             if o.reasons:
                 continue
 
