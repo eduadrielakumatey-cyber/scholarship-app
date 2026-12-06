@@ -130,7 +130,7 @@ export default function Discover() {
           </Link>
         </div>
       )}
-      {!loading && !error && user?.schools != null && !user?.county && localHidden(filtered) > 0 && (
+      {!loading && !error && user?.state === "MD" && user?.schools != null && !user?.county && localHidden(filtered) > 0 && (
         <div className="school-banner" role="note">
           <div>
             <strong>{localHidden(filtered)} local scholarships are waiting</strong>

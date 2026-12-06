@@ -422,8 +422,8 @@ const FAQ = [
     a: "You submit on each scholarship's own official form, but ScholarMatch gets you ready: the Apply screen shows what you need, lets you write and save your essay in the app (and reuse it for the next one), opens the official form, and tracks it once you've submitted.",
   },
   {
-    q: "Is it only for Maryland?",
-    a: "Yes, for now. ScholarMatch is just for Maryland students. It lists Maryland scholarships (local clubs, colleges, county funds and state grants) plus national ones any Maryland student can win, and never shows awards limited to other states. We'd rather do one state really well before adding more.",
+    q: "Where does it work?",
+    a: "Maryland, Virginia and Washington, DC. It lists local scholarships (clubs, colleges, county funds and state grants), graduate fellowships, and national awards anyone in those places can win, and only shows you the ones open where you live. We'd rather do a few places really well before adding more.",
   },
   {
     q: "Where do the scholarships come from?",
@@ -470,11 +470,11 @@ export default function Landing() {
       <section className="landing-hero">
         <div className="landing-hero__copy">
           <h1 className="landing-h1">
-            Maryland scholarships you can <span className="landing-underline">actually win</span>
+            Local scholarships you can <span className="landing-underline">actually win</span>
           </h1>
           <p className="landing-lede">
             Big scholarship sites show you every award in America. ScholarMatch finds the
-            Maryland money near you, from local clubs, colleges, county funds and the state, where
+            money near you in Maryland, Virginia and DC, from local clubs, colleges, county funds and state grants, where
             far fewer people apply. It hides what you can't win and keeps every deadline in one
             place.
           </p>
@@ -490,7 +490,7 @@ export default function Landing() {
           {preview && (
             <p className="landing-note">
               <ShieldCheck size={16} aria-hidden="true" />
-              {preview.live_count} scholarships open to Maryland students right now. Every link goes to the
+              {preview.live_count} scholarships and fellowships open right now in Maryland, Virginia and DC. Every link goes to the
               provider's own site.
             </p>
           )}

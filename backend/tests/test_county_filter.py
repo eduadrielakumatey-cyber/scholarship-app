@@ -76,3 +76,14 @@ def test_foundation_portal_is_not_a_college():
     c = {"source_url": "https://somefoundation.academicworks.com/opportunities/1", "organization": "Some Foundation"}
     assert school_for(c) == "Some Foundation"
     assert school_for({**c, "school": False}) is None
+
+
+def test_out_of_state_student_gets_state_reason_not_county_nudge():
+    # A Virginia student isn't told to "add your county" for a Maryland county award.
+    ok, reasons = is_eligible(user(state="VA"), award(counties=["Carroll"]))
+    assert not ok and reasons == ["Not open to your state (VA)"]
+
+
+def test_dc_award_shown_to_dc_student_only():
+    assert is_eligible(user(state="DC"), award(states=["DC"]))[0]
+    assert not is_eligible(user(state="MD"), award(states=["DC"]))[0]

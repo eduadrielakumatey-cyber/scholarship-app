@@ -117,7 +117,7 @@ def is_eligible(user, scholarship) -> tuple[bool, list[str]]:
     # students. Until a student says where they live, these stay hidden --
     # showing every county's awards to everyone would bury the deck.
     counties = list(getattr(scholarship, "counties", None) or [])
-    if counties:
+    if counties and (user.state or "").upper() in ("", "MD"):
         home = getattr(user, "county", None)
         if not home:
             reasons.append("Only for students in one county (add your county to see these)")

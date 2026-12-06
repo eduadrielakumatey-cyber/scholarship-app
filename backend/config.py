@@ -38,9 +38,10 @@ class BaseConfig:
     # and replace ones older than 4 minutes instead of failing a request.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 240}
 
-    # Launch market: only scholarships open to this state's students are
-    # shown, and new profiles must be from it. Set FOCUS_STATE="" to go national.
-    FOCUS_STATE = os.environ.get("FOCUS_STATE", "MD").strip().upper() or None
+    # Launch market: only scholarships open to these states' students (plus
+    # national ones) are shown, and profiles must be from one of them.
+    # Comma-separated; set FOCUS_STATES="" to go fully national.
+    FOCUS_STATES = [s.strip().upper() for s in os.environ.get("FOCUS_STATES", "MD,VA,DC").split(",") if s.strip()]
 
     # Essay Coach (AI feedback). Off unless an Anthropic API key is set.
     # COACH_MODEL defaults to Claude Opus 5.5; COACH_DAILY_LIMIT caps requests

@@ -750,9 +750,9 @@ def run(
             c = o.candidate
 
             o.reasons = validate_fields(c, today)
-            focus = app.config.get("FOCUS_STATE")
-            if focus and focus not in [str(x).upper() for x in (c.get("states") or [])]:
-                o.reasons.append(f"not limited to {focus} students; the app only shows {focus} scholarships right now")
+            focus = app.config.get("FOCUS_STATES") or []
+            if focus and not set(focus) & {str(x).upper() for x in (c.get("states") or [])}:
+                o.reasons.append(f"not limited to {'/'.join(focus)} students; the app only shows scholarships for those states right now")
             if o.reasons:
                 continue
 

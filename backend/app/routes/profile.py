@@ -57,9 +57,9 @@ def update_profile():
 
     if "state" in data and data["state"] and not is_valid_state(data["state"]):
         return jsonify({"error": "state must be a valid two-letter US state code"}), 400
-    focus = current_app.config.get("FOCUS_STATE")
-    if focus and "state" in data and data["state"] and data["state"].strip().upper() != focus:
-        return jsonify({"error": "ScholarMatch is only for Maryland students right now"}), 400
+    focus = current_app.config.get("FOCUS_STATES") or []
+    if focus and "state" in data and data["state"] and data["state"].strip().upper() not in focus:
+        return jsonify({"error": "ScholarMatch is only for students in Maryland, Virginia and DC right now"}), 400
 
     # Home county (Maryland): unlocks awards limited to one county's
     # students. null = not answered, so county-only awards stay hidden.
@@ -112,6 +112,9 @@ def update_profile():
 
     if "state" in data and data["state"]:
         user.state = data["state"].strip().upper()[:2]
+    # Counties are Maryland's; a student outside Maryland has none.
+    if user.state and user.state != "MD":
+        user.county = None
 
     db.session.commit()
     return jsonify(user.to_dict())

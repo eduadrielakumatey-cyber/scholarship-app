@@ -14,6 +14,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { GRADE_LEVELS } from "../constants/gradeLevels.js";
 import { MD_COUNTIES, countyLabel } from "../constants/counties.js";
+
+// Launch states (keep in sync with FOCUS_STATES in backend/config.py).
+const LAUNCH_STATES = [
+  { value: "MD", label: "Maryland" },
+  { value: "VA", label: "Virginia" },
+  { value: "DC", label: "Washington, DC" },
+];
 import InterestSelector from "../components/InterestSelector.jsx";
 import AccountSettings from "../components/AccountSettings.jsx";
 import LegalFooter from "../components/LegalFooter.jsx";
@@ -194,7 +201,7 @@ export default function ProfileSetup() {
     setForm({
       gpa: user.gpa ?? "",
       grade_level: user.grade_level || "",
-      state: "MD", // Maryland-only launch
+      state: LAUNCH_STATES.some((s) => s.value === user.state) ? user.state : "MD",
       major: user.major || "",
       demographics: user.demographics || [],
       demographics_consent: Boolean(user.demographics_consent),
@@ -233,7 +240,7 @@ export default function ProfileSetup() {
         ...form,
         gpa: form.gpa === "" ? null : Number(form.gpa),
         schools: form.schools ?? null,
-        county: form.county || null,
+        county: form.state === "MD" ? form.county || null : null,
         demographics: form.demographics_consent ? form.demographics : [],
       });
       navigate("/");
@@ -301,14 +308,23 @@ export default function ProfileSetup() {
         </div>
 
         <div className="field-group">
-          <label htmlFor="state">State</label>
-          {/* Maryland-only launch: the state is fixed. */}
-          <select id="state" value="MD" disabled>
-            <option value="MD">Maryland</option>
+          <label htmlFor="state">Where you live</label>
+          <select
+            id="state"
+            value={form.state}
+            onChange={(e) => setForm({ ...form, state: e.target.value, county: e.target.value === "MD" ? form.county : "" })}
+            required
+          >
+            {LAUNCH_STATES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
           </select>
-          <p className="field-help">ScholarMatch is just for Maryland students right now.</p>
+          <p className="field-help">ScholarMatch is for students in Maryland, Virginia and DC right now.</p>
         </div>
 
+        {form.state === "MD" && (
         <div className="field-group" id="county">
           <label htmlFor="county-select">County you live in</label>
           <select
@@ -327,6 +343,7 @@ export default function ProfileSetup() {
             Unlocks local scholarships from your county's foundations and clubs, where far fewer people apply.
           </p>
         </div>
+        )}
 
         <SchoolPicker value={form.schools} onChange={(schools) => setForm((prev) => ({ ...prev, schools }))} />
 
