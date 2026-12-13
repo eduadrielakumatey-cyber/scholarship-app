@@ -26,6 +26,7 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 from app.extensions import db
 from app.models import Answer, Application, Essay, Interaction, Scholarship, User
 from app.services.hosted import validate_application
+from app.services.questions import with_essay_slot
 from app.services.scoring import is_eligible
 from app.utils.validators import normalize_interests
 
@@ -177,7 +178,7 @@ def get_answers(scholarship_id):
 def save_answer(scholarship_id, key):
     user = _me()
     scholarship = Scholarship.query.get_or_404(scholarship_id)
-    if key not in {q.get("key") for q in (scholarship.questions or [])}:
+    if key not in {q.get("key") for q in with_essay_slot(scholarship.questions, scholarship.essay_required)}:
         return jsonify({"error": "That question isn't on this scholarship"}), 404
     body = str((request.get_json(silent=True) or {}).get("body") or "")
     if len(body) > MAX_ANSWER:

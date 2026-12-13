@@ -30,6 +30,7 @@ from datetime import datetime
 from sqlalchemy.dialects.postgresql import ARRAY
 
 from app.extensions import db
+from app.services.questions import with_essay_slot
 
 
 class Scholarship(db.Model):
@@ -215,5 +216,5 @@ class Scholarship(db.Model):
             "is_recurring_program": self.is_recurring_program,
             "hosted": bool(self.hosted),
             "essay_prompt": self.essay_prompt,
-            "questions": self.questions or [],
+            "questions": with_essay_slot(self.questions, self.essay_required),
         }

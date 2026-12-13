@@ -105,7 +105,7 @@ function SchoolPicker({ value, onChange }) {
       <label className="consent-check">
         <input type="radio" name="school-mode" required checked={picking} onChange={() => onChange(value ?? [])} />
         <span>
-          <strong>Show scholarships for the colleges I pick</strong>
+          <strong>Filter to my colleges</strong>
         </span>
       </label>
       {picking && (

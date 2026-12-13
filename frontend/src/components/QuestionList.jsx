@@ -64,6 +64,13 @@ function Question({ q, index, value, essays, onChange, status, scholarshipId }) 
         </span>
       </label>
 
+      {q.source === "prompt_on_form" && (
+        <p className="q-note">
+          They require an essay but only show the prompt inside their official application. Open it
+          (link below) to read the prompt, then write your answer here.
+        </p>
+      )}
+
       {q.kind === "upload" && (
         <p className="q-note">
           <FileUp size={16} aria-hidden="true" /> You'll upload this on their official form. Get the file ready now.

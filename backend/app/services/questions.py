@@ -122,6 +122,24 @@ def build(html: str, page_text: str, essay_required: bool | None) -> list[dict]:
     return qs
 
 
+ESSAY_SLOT_KEY = "essay"
+
+
+def with_essay_slot(questions: list[dict] | None, essay_required: bool | None) -> list[dict]:
+    """The questions students see. When a listing requires an essay but its
+    prompt is only shown inside the official application, add one essay box
+    (source "prompt_on_form") so the app never says there's nothing to write."""
+    qs = list(questions or [])
+    if essay_required and not any(q.get("kind") == "written" for q in qs):
+        qs.append({
+            "key": ESSAY_SLOT_KEY,
+            "text": "Your essay",
+            "kind": "written",
+            "source": "prompt_on_form",
+        })
+    return qs
+
+
 def _listing_body(page_text: str) -> str:
     """The listing's own description: drop site chrome before it and the
     award/deadline block and footer after it."""

@@ -210,7 +210,7 @@ function OutsideApply({ s }) {
 
       <li>
         <h2>Answer their questions</h2>
-        {(s.questions || []).length > 0 && (
+        {(s.questions || []).some((q) => q.source !== "prompt_on_form") && (
           <p className="field-help">
             These are the questions from {s.organization}'s application, word for word. Answer
             them here (everything saves as you type), then copy each answer into their form.
