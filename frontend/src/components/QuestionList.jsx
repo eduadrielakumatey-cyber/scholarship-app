@@ -125,6 +125,8 @@ function Question({ q, index, value, essays, onChange, status, scholarshipId, sc
             askPrompt={q.source === "prompt_on_form"}
             wordLimit={q.word_limit}
             scholarship={scholarshipName}
+            current={value}
+            onUseDraft={onChange}
           />
         </>
       )}

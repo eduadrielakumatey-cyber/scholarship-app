@@ -5235,3 +5235,23 @@ body.rich-focus-open {
   font-size: 0.85rem;
   line-height: 1.45;
 }
+.draft-ai__here {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.draft-ai__or {
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+.draft-ai__result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(var(--tint-rgb), 0.05);
+  line-height: 1.55;
+}
+.draft-ai__result p {
+  margin: 8px 0;
+}

@@ -1,14 +1,25 @@
 // src/components/DraftWithAI.jsx
 //
-// Free "Draft with AI" under an essay box. The student answers a few
-// questions about themselves; we build a prompt from their answers and the
-// scholarship's exact question, copy it, and open a free AI chat. Nothing
-// is sent from ScholarMatch and it costs us nothing. Answers are kept on
-// this device so the student can tweak them and try again.
+// "Draft with AI" under an essay box. The student answers a few questions
+// about themselves, then either:
+//  - "Write my draft here": Claude Haiku writes it in the app (a couple a
+//    day, only when the AI key is set on the server), or
+//  - a free chat button: we copy a prompt built from their answers and the
+//    scholarship's exact question and open their own AI chat (costs us nothing).
+// Answers are kept on this device so the student can tweak them and try again.
 
-import { useState } from "react";
-import { Check, Wand2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Sparkles, Wand2 } from "lucide-react";
+import * as api from "../api/client.js";
 import { AI_CHATS, DRAFT_FIELDS, buildDraftPrompt } from "../lib/aiPrompt.js";
+import { htmlToText } from "../lib/text.js";
+
+let statusCache = null; // one status request per page load
+
+const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// The editor stores HTML: one <p> per paragraph.
+const toHtml = (text) =>
+  text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
 
 const storeKey = (scholarshipId, questionKey) => `sm-draft-${scholarshipId}-${questionKey}`;
 
@@ -20,12 +31,46 @@ function load(key) {
   }
 }
 
-export default function DraftWithAI({ scholarshipId, questionKey, question, askPrompt, wordLimit, scholarship }) {
+export default function DraftWithAI({ scholarshipId, questionKey, question, askPrompt, wordLimit, scholarship, current, onUseDraft }) {
   const key = storeKey(scholarshipId, questionKey);
   const [open, setOpen] = useState(false);
   const [answers, setAnswers] = useState(() => load(key));
   const [copied, setCopied] = useState(null);
   const [error, setError] = useState(null);
+  const [status, setStatus] = useState(statusCache);
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState(null);
+
+  useEffect(() => {
+    if (!open || statusCache) return;
+    api.coachStatus().then((s) => {
+      statusCache = s;
+      setStatus(s);
+    }).catch(() => {});
+  }, [open]);
+
+  async function writeHere() {
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await api.coachDraft({
+        answers, question: prompt, word_limit: wordLimit || undefined, scholarship_id: scholarshipId,
+      });
+      setDraft(res.draft);
+      statusCache = { ...statusCache, draft_remaining_today: res.remaining_today };
+      setStatus(statusCache);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function useDraft() {
+    if (htmlToText(current || "").trim() && !window.confirm("Replace what's in your essay box with this draft?")) return;
+    onUseDraft(toHtml(draft));
+    setDraft(null);
+  }
 
   function set(field, value) {
     const next = { ...answers, [field]: value };
@@ -72,8 +117,8 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
         </button>
       </div>
       <p className="draft-ai__why">
-        Answer in your own words, even rough notes. We&apos;ll turn them into a prompt for a free AI
-        chat that writes a first draft from your story only.
+        Answer in your own words, even rough notes. AI turns them into a first draft built from your
+        story only.
       </p>
 
       {askPrompt && (
@@ -93,6 +138,16 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
         </label>
       ))}
 
+      {status?.enabled && (
+        <div className="draft-ai__here">
+          <button type="button" className="primary-button draft-ai__chat" disabled={!ready || busy || (status.draft_remaining_today ?? 0) <= 0}
+            onClick={writeHere}>
+            <Sparkles size={15} aria-hidden="true" /> {busy ? "Writing your draft..." : draft ? "Write a new draft" : "Write my draft here"}
+            <span className="coach-left">{status.draft_remaining_today ?? 0} left today</span>
+          </button>
+          <span className="draft-ai__or">or use a free AI chat:</span>
+        </div>
+      )}
       <div className="draft-ai__go">
         {AI_CHATS.map((c) => (
           <button key={c.name} type="button" className="primary-button draft-ai__chat" disabled={!ready} onClick={() => go(c)}>
@@ -106,6 +161,19 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
         </p>
       )}
       {error && <p className="error-text" role="alert">{error}</p>}
+      {draft && (
+        <div className="draft-ai__result" aria-live="polite">
+          <strong>Your first draft</strong>
+          {draft.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}
+          <div className="draft-ai__go">
+            <button type="button" className="primary-button draft-ai__chat" onClick={useDraft}>Put it in my essay box</button>
+          </div>
+          <p className="coach-note">
+            Fill in any [bracketed notes], then rewrite it in your voice. Many scholarships don&apos;t allow
+            AI-written essays, so make every sentence yours.
+          </p>
+        </div>
+      )}
       {copied && (
         <p className="draft-ai__next" aria-live="polite">
           Copied. In {copied}, paste (Ctrl+V or long-press) and send. Then paste the draft into the box above
