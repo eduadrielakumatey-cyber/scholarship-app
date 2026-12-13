@@ -40,6 +40,8 @@ ESSAY_WORD = re.compile(r"\b(essay|personal statement|statement of)\b", re.I)
 # Sentence ends: a period that isn't inside a number like "2.0", or ? / !.
 SENTENCE_END = re.compile(r"(?<!\d)\.(?!\d)|[?!]")
 CHECKBOX = re.compile(r"check(ing)? (the|this) box", re.I)
+MAX_REQUIREMENT = 300
+CRITERIA_LIST = re.compile(r"selected on the basis of|selection of recipients|skip to (main )?content", re.I)
 NUMBERING = re.compile(r"^\(?\d{1,2}[.)]\s+")
 
 
@@ -100,7 +102,10 @@ def requirement_question(description_text: str) -> dict | None:
         clauses = [c.strip() for c in re.split(r"[;,](?![^()]*\))", sentence)]
         clause = next((c for c in clauses if ESSAY_WORD.search(c)), sentence.strip())
         clause = re.sub(r"^(and must|and|or|also|must)\s+", "", clause, flags=re.I).strip(" ,;:")
-        if len(clause) < 10:
+        # Too short to be a prompt, or a whole criteria list / page menu
+        # that happens to mention an essay: skip it (the app then shows the
+        # "prompt is on their form" essay box instead).
+        if len(clause) < 10 or len(clause) > MAX_REQUIREMENT or CRITERIA_LIST.search(clause):
             continue
         clause = clause[0].upper() + clause[1:]
         if not clause.endswith((".", "?", "!")):

@@ -71,3 +71,11 @@ def test_essay_in_description_is_kept_alongside_other_written_questions():
     # ...but not when a listed question already is the essay.
     essay_page = '<ol><li class="js-question">Write a 300-word essay on your goals.</li></ol>'
     assert [q["source"] for q in build(essay_page, desc, essay_required=True)] == ["supplemental"]
+
+
+def test_criteria_lists_and_page_menus_are_not_used_as_questions():
+    criteria = ("Selection of Recipients Scholarship recipients are selected on the basis of: Financial need "
+                "Academic record Work experience A personal statement that shares your goals")
+    assert requirement_question(criteria) is None
+    menu = "Skip to main content Home About Apply Essay Contest " + "Menu item " * 40
+    assert requirement_question(menu) is None
