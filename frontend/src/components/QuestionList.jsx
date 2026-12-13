@@ -13,6 +13,7 @@ import { Check, Copy, FileUp, UserRound } from "lucide-react";
 import * as api from "../api/client.js";
 import RichEditor from "./RichEditor.jsx";
 import WritingCoach from "./WritingCoach.jsx";
+import DraftWithAI from "./DraftWithAI.jsx";
 import { copyRich, htmlToText } from "../lib/text.js";
 
 const SAVE_DELAY_MS = 700;
@@ -45,7 +46,7 @@ function SaveStatus({ status }) {
   );
 }
 
-function Question({ q, index, value, essays, onChange, status, scholarshipId }) {
+function Question({ q, index, value, essays, onChange, status, scholarshipId, scholarshipName }) {
   const id = `q-${q.key}`;
   // A yes/no answer is stored as "Yes" or "No", plus any details on the
   // following lines ("Yes\nI'll graduate from Fort Hill in June").
@@ -117,6 +118,14 @@ function Question({ q, index, value, essays, onChange, status, scholarshipId }) 
             <CopyButton value={value} rich />
           </div>
           <WritingCoach html={value} question={q.text} wordLimit={q.word_limit} scholarshipId={scholarshipId} />
+          <DraftWithAI
+            scholarshipId={scholarshipId}
+            questionKey={q.key}
+            question={q.text}
+            askPrompt={q.source === "prompt_on_form"}
+            wordLimit={q.word_limit}
+            scholarship={scholarshipName}
+          />
         </>
       )}
 
@@ -220,6 +229,7 @@ export default function QuestionList({ scholarship }) {
             essays={essays}
             status={status[q.key]}
             scholarshipId={scholarship.id}
+            scholarshipName={scholarship.title}
             onChange={(body) => change(q.key, body)}
           />
         ))}

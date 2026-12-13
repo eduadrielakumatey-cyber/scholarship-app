@@ -5163,3 +5163,75 @@ body.rich-focus-open {
 }
 .school-option__count::before { content: "("; }
 .school-option__count::after { content: ")"; }
+
+/* "Draft with AI" (free): interview -> prompt -> the student's own AI chat. */
+.draft-ai-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-top: 8px;
+  font-size: 0.88rem;
+}
+.draft-ai {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--tint-rgb), 0.16);
+  background: rgba(var(--tint-rgb), 0.03);
+  font-size: 0.9rem;
+}
+.draft-ai__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.draft-ai__head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.draft-ai__why {
+  margin: 6px 0 10px;
+  opacity: 0.8;
+}
+.draft-ai__field {
+  display: block;
+  margin-bottom: 10px;
+}
+.draft-ai__field span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.draft-ai__field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--tint-rgb), 0.22);
+  font: inherit;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+}
+.draft-ai__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.draft-ai__chat {
+  flex: 1 1 150px;
+  width: auto;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  font-size: 0.88rem;
+}
+.draft-ai__next {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
