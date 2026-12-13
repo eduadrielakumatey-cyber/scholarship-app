@@ -5259,3 +5259,21 @@ body.rich-focus-open {
 .draft-ai__here .draft-ai__chat {
   flex: none;
 }
+
+/* "Another state" on profile setup: not open there yet. */
+.not-yet {
+  margin: 4px 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+  background: rgba(var(--tint-rgb), 0.04);
+  line-height: 1.5;
+}
+.not-yet p {
+  margin: 6px 0 0;
+}
+.not-yet__follow {
+  display: inline-flex;
+  margin-top: 12px;
+  text-decoration: none;
+}
