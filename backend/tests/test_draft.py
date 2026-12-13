@@ -71,3 +71,16 @@ def test_bad_input_never_reaches_the_api(monkeypatch):
     with pytest.raises(CoachError):
         draft.get_draft({}, None, None, None, api_key="k", model="m")
     assert fake.calls == []
+
+
+def test_cut_off_draft_is_trimmed_to_last_sentence(monkeypatch):
+    long = DRAFT + ". The Dream Award would let me go to school without asking my par"
+    install(monkeypatch, text=long, stop="max_tokens")
+    out = draft.get_draft(ANSWERS, None, None, None, api_key="k", model="m")
+    assert "my par" not in out
+    assert out.endswith(draft.CUT_NOTE)
+    assert out.split("\n\n")[0].endswith(".")
+
+
+def test_trim_keeps_complete_text_whole():
+    assert draft.trim_to_sentence("One. Two.").startswith("One. Two.\n\n")

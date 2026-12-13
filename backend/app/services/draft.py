@@ -27,7 +27,11 @@ FIELDS = [
 ]
 MAX_FIELD = 1500
 MIN_STORY = 15
-MAX_TOKENS = 1800  # about 1,300 words of output, more than any draft needs
+# Room for any reasoning the model does before writing plus the essay.
+# You only pay for tokens actually used, so a roomy cap costs nothing extra;
+# it just stops a draft from being cut off mid-sentence.
+MAX_TOKENS = 6000
+CUT_NOTE = "[The draft got cut off here. Finish this part in your own words.]"
 
 SYSTEM_PROMPT = """You write first drafts of scholarship essays for high school and college students, using only the facts the student gives you.
 
@@ -74,6 +78,16 @@ def build_user_message(answers: dict, question: str | None, word_limit: int | No
     return "\n\n".join(parts)
 
 
+def trim_to_sentence(text: str) -> str:
+    """A draft that ran out of room ends mid-word: cut back to the last full
+    sentence and say so, instead of showing "...without asking my par"."""
+    end = max(text.rfind(". "), text.rfind("? "), text.rfind("! "), text.rfind(".\n"))
+    if text.rstrip().endswith((".", "?", "!")):
+        end = len(text.rstrip()) - 1
+    body = text[: end + 1].rstrip() if end > 0 else text.rstrip()
+    return f"{body}\n\n{CUT_NOTE}"
+
+
 def get_draft(answers, question: str | None, word_limit: int | None, scholarship: str | None,
               api_key: str, model: str) -> str:
     answers = clean_answers(answers)
@@ -99,6 +113,9 @@ def get_draft(answers, question: str | None, word_limit: int | None, scholarship
     if response.stop_reason == "refusal":
         raise CoachError("The draft writer couldn't write this one. Try changing your answers.")
     text = "".join(b.text for b in response.content if b.type == "text").strip()
+    if response.stop_reason == "max_tokens":
+        logger.warning("draft hit max_tokens (usage=%s)", getattr(response, "usage", None))
+        text = trim_to_sentence(text)
     if word_count(text) < 40:
         logger.warning("draft came back too short (stop_reason=%s)", response.stop_reason)
         raise CoachError("The draft came back empty. Try again.")
