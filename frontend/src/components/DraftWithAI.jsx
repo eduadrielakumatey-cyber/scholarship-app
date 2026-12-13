@@ -11,7 +11,8 @@
 import { useEffect, useState } from "react";
 import { Check, Sparkles, Wand2 } from "lucide-react";
 import * as api from "../api/client.js";
-import { AI_CHATS, DRAFT_FIELDS, buildDraftPrompt } from "../lib/aiPrompt.js";
+import { AI_CHATS, buildDraftPrompt } from "../lib/aiPrompt.js";
+import { draftFieldsFor, isEssayQuestion } from "../lib/draftFields.js";
 import { htmlToText } from "../lib/text.js";
 
 let statusCache = null; // one status request per page load
@@ -54,7 +55,7 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
     setBusy(true);
     try {
       const res = await api.coachDraft({
-        answers, question: prompt, word_limit: wordLimit || undefined, scholarship_id: scholarshipId,
+        answers: sentAnswers, question: prompt, word_limit: wordLimit || undefined, scholarship_id: scholarshipId,
       });
       setDraft(res.draft);
       statusCache = { ...statusCache, draft_remaining_today: res.remaining_today };
@@ -83,11 +84,15 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
   }
 
   const prompt = askPrompt ? (answers.prompt || "").trim() : question;
-  const ready = (answers.story || "").trim().length >= 15 && (!askPrompt || prompt.length >= 10);
+  // Questions that fit this prompt (re-picked live when the student pastes one).
+  const fields = draftFieldsFor(prompt);
+  const filled = fields.filter((f) => (answers[f.key] || "").trim());
+  const ready = (answers[fields[0].key] || "").trim().length >= 15 && (!askPrompt || prompt.length >= 10);
+  const sentAnswers = filled.map((f) => ({ label: f.label, answer: answers[f.key].trim() }));
 
   async function go(chat) {
     setError(null);
-    const text = buildDraftPrompt({ answers, question: prompt, wordLimit, scholarship });
+    const text = buildDraftPrompt({ fields, answers, question: prompt, wordLimit, scholarship });
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -97,6 +102,8 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
     setCopied(chat.name);
     window.open(chat.url, "_blank", "noopener");
   }
+
+  if (!isEssayQuestion(question, askPrompt)) return null; // form items: nothing to draft
 
   if (!open) {
     return (
@@ -127,13 +134,13 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
           <textarea rows={2} value={answers.prompt || ""} onChange={(e) => set("prompt", e.target.value)} />
         </label>
       )}
-      {DRAFT_FIELDS.map((f) => (
+      {fields.map((f) => (
         <label key={f.key} className="draft-ai__field">
           <span>
             {f.label}
             {f.required && " *"}
           </span>
-          <textarea rows={f.key === "story" ? 3 : 2} placeholder={f.hint} value={answers[f.key] || ""}
+          <textarea rows={f.required ? 3 : 2} placeholder={f.hint} value={answers[f.key] || ""}
             onChange={(e) => set(f.key, e.target.value)} />
         </label>
       ))}
@@ -157,7 +164,9 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
       </div>
       {!ready && (
         <p className="field-help">
-          {askPrompt && prompt.length < 10 ? "Paste their essay prompt and describe" : "Describe"} a real moment first.
+          {askPrompt && prompt.length < 10
+            ? "Paste their essay prompt first."
+            : `Answer "${fields[0].label}" first (a sentence or two).`}
         </p>
       )}
       {error && <p className="error-text" role="alert">{error}</p>}

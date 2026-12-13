@@ -36,19 +36,11 @@ export function buildFeedbackPrompt({ essay, question, wordLimit, scholarship })
   return lines.join("\n");
 }
 
-// "Draft with AI": the student answers a few questions about themselves,
-// and we turn their answers plus the scholarship's exact question into a
-// prompt for a free AI chat. The draft is built only from what they wrote,
-// so it stays their story; they paste it back and rewrite it in their voice.
-export const DRAFT_FIELDS = [
-  { key: "story", label: "A real moment or experience that fits this question", hint: "What happened? Where were you, who was there?", required: true },
-  { key: "learned", label: "What you did about it and what you learned", hint: "How did it change you or what you do now?" },
-  { key: "goals", label: "Your goals", hint: "What you want to study, your career, the change you want to make" },
-  { key: "why", label: "Why this scholarship matters to you", hint: "Money, family, what it would let you do" },
-  { key: "extra", label: "Anything else it should know (optional)", hint: "Activities, background, how you talk, things to avoid" },
-];
-
-export function buildDraftPrompt({ answers, question, wordLimit, scholarship }) {
+// "Draft with AI": the student answers a few questions picked for this
+// prompt (src/lib/draftFields.js), and we turn their answers plus the
+// scholarship's exact question into a prompt for a free AI chat. The draft
+// is built only from what they wrote, so it stays their story.
+export function buildDraftPrompt({ fields, answers, question, wordLimit, scholarship }) {
   const target = wordLimit ? `${wordLimit} words or fewer (aim for about ${Math.round(wordLimit * 0.9)})` : "about 400-500 words";
   const lines = [
     "Write a first draft of my scholarship essay using ONLY the facts I give you below.",
@@ -64,7 +56,7 @@ export function buildDraftPrompt({ answers, question, wordLimit, scholarship }) 
   ];
   if (scholarship) lines.push(`Scholarship: ${scholarship}`);
   lines.push(`Question: ${question ? `"${question}"` : "General scholarship essay about me and my goals."}`, "", "About me:");
-  for (const f of DRAFT_FIELDS) {
+  for (const f of fields) {
     const v = (answers[f.key] || "").trim();
     if (v) lines.push(`- ${f.label}: ${v}`);
   }

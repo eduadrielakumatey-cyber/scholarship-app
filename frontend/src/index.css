@@ -5255,3 +5255,7 @@ body.rich-focus-open {
 .draft-ai__result p {
   margin: 8px 0;
 }
+/* In the column above the chat buttons, don't let flex-basis turn into height. */
+.draft-ai__here .draft-ai__chat {
+  flex: none;
+}
