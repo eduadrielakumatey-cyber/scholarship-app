@@ -11,7 +11,10 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.extensions import db
 from app.models import Scholarship, Interaction
+from datetime import datetime
+
 from app.services.matching import score_saved_list
+from app.services.wins import WinAmountError, parse_won_amount
 
 saved_bp = Blueprint("saved", __name__, url_prefix="/api/saved")
 
@@ -27,13 +30,14 @@ def list_saved():
 
     saved_interactions = Interaction.query.filter_by(user_id=user.id, action="save").all()
     scholarships = [interaction.scholarship for interaction in saved_interactions]
-    status_by_id = {
-        interaction.scholarship_id: interaction.app_status or "saved" for interaction in saved_interactions
-    }
+    by_id = {interaction.scholarship_id: interaction for interaction in saved_interactions}
 
     results = score_saved_list(user, scholarships)
     for data in results:
-        data["app_status"] = status_by_id.get(data["id"], "saved")
+        interaction = by_id.get(data["id"])
+        data["app_status"] = (interaction.app_status if interaction else None) or "saved"
+        won = interaction.won_amount if interaction else None
+        data["won_amount"] = float(won) if won is not None else None
 
     results.sort(key=lambda s: s["deadline"] or "9999-12-31")
     return jsonify({"count": len(results), "results": results})
@@ -60,11 +64,27 @@ def update_status(scholarship_id):
 
     if status not in VALID_STATUSES:
         return jsonify({"error": f"status must be one of {sorted(VALID_STATUSES)}"}), 400
+    try:
+        won_amount = parse_won_amount(data.get("won_amount")) if status == "won" else None
+    except WinAmountError as err:
+        return jsonify({"error": str(err)}), 400
 
     interaction = Interaction.query.filter_by(
         user_id=user_id, scholarship_id=scholarship_id, action="save"
     ).first_or_404()
 
+    if status == "won":
+        if interaction.app_status != "won":
+            interaction.won_at = datetime.utcnow()
+        if won_amount is not None or "won_amount" in data:
+            interaction.won_amount = won_amount
+    else:
+        interaction.won_amount = None
+        interaction.won_at = None
     interaction.app_status = status
     db.session.commit()
-    return jsonify({"scholarship_id": scholarship_id, "app_status": status}), 200
+    return jsonify({
+        "scholarship_id": scholarship_id,
+        "app_status": status,
+        "won_amount": float(interaction.won_amount) if interaction.won_amount is not None else None,
+    }), 200

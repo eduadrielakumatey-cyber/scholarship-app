@@ -38,15 +38,19 @@ const STATUS_COLORS = {
   declined:    "#a82d45",
 };
 
-function StatusTracker({ scholarshipId, current, onChange }) {
+function StatusTracker({ scholarshipId, current, onChange, onPickWon }) {
   const [updating, setUpdating] = useState(false);
 
   async function handleSelect(key) {
     if (key === current || updating) return;
+    if (key === "won") {
+      onPickWon();
+      return;
+    }
     setUpdating(true);
     try {
       await api.updateScholarshipStatus(scholarshipId, key);
-      onChange(scholarshipId, key);
+      onChange(scholarshipId, key, null);
     } catch (err) {
       console.error("Failed to update status:", err.message);
     } finally {
@@ -98,10 +102,10 @@ export default function Saved() {
     load();
   }, [location]);
 
-  function handleStatusChange(scholarshipId, newStatus) {
+  function handleStatusChange(scholarshipId, newStatus, wonAmount) {
     setItems((current) =>
       current.map((item) =>
-        item.id === scholarshipId ? { ...item, app_status: newStatus } : item
+        item.id === scholarshipId ? { ...item, app_status: newStatus, won_amount: wonAmount } : item
       )
     );
   }
@@ -125,7 +129,8 @@ export default function Saved() {
     .filter((i) => i.app_status !== "declined")
     .reduce((sum, i) => sum + (i.amount || 0), 0);
 
-  const totalWon = won.reduce((sum, i) => sum + (i.amount || 0), 0);
+  // Only what the student typed in counts as won -- never the listed amount.
+  const totalWon = won.reduce((sum, i) => sum + (i.won_amount || 0), 0);
 
   return (
     <div className="screen">
@@ -230,9 +235,82 @@ export default function Saved() {
   );
 }
 
+// Asks how much they actually won. Prefilled with the listed amount when
+// it's a fixed number, but the student confirms it -- that confirmed number
+// is what counts toward "students reported winning".
+function WinForm({ item, onSaved, onCancel }) {
+  const [amount, setAmount] = useState(
+    item.won_amount ?? (!item.amount_varies && item.amount ? String(item.amount) : "")
+  );
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function save(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await api.updateScholarshipStatus(item.id, "won", { won_amount: amount });
+      onSaved(item.id, "won", res.won_amount);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="win-form" onSubmit={save}>
+      <label className="win-form__label" htmlFor={`win-${item.id}`}>
+        <Trophy size={16} strokeWidth={2.4} aria-hidden="true" /> Congrats! How much did you win?
+      </label>
+      <div className="win-form__row">
+        <span className="win-form__dollar" aria-hidden="true">$</span>
+        <input
+          id={`win-${item.id}`}
+          className="win-form__input"
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="1000"
+          required
+          autoFocus
+        />
+        <button className="primary-button win-form__save" disabled={saving}>
+          {saving ? "Saving..." : "Save"}
+        </button>
+        <button type="button" className="win-form__cancel" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+      <p className="win-form__note">Use the amount in your award letter. It's added to the total ScholarMatch students have won.</p>
+      {error && <p className="error-text">{error}</p>}
+    </form>
+  );
+}
+
 function SavedCard({ item, onStatusChange, onRemove }) {
   const status = item.app_status || "saved";
   const statusMeta = STATUSES.find((s) => s.key === status);
+  const [askWin, setAskWin] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function markDidntWin() {
+    setBusy(true);
+    try {
+      await api.updateScholarshipStatus(item.id, "declined");
+      onStatusChange(item.id, "declined", null);
+    } catch (err) {
+      console.error("Failed to update status:", err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function savedWin(id, newStatus, amount) {
+    setAskWin(false);
+    onStatusChange(id, newStatus, amount);
+  }
 
   // Deadline urgency comes straight from the backend's urgency
   // classification (urgent/critical/approaching/normal), the same
@@ -293,11 +371,41 @@ function SavedCard({ item, onStatusChange, onRemove }) {
         </div>
       )}
 
+      {/* Deadline passed on something they sent in: ask how it went */}
+      {status === "submitted" && isOverdue && !askWin && (
+        <div className="did-you-win">
+          <p className="did-you-win__q">Results may be out. Did you win?</p>
+          <div className="did-you-win__btns">
+            <button className="primary-button" onClick={() => setAskWin(true)} disabled={busy}>
+              <Trophy size={16} strokeWidth={2.4} aria-hidden="true" /> I won
+            </button>
+            <button className="secondary-button" onClick={markDidntWin} disabled={busy}>
+              Didn't win
+            </button>
+          </div>
+          <p className="did-you-win__note">Haven't heard yet? Leave it as Submitted.</p>
+        </div>
+      )}
+
+      {status === "won" && !askWin && (
+        <p className="win-reported">
+          {item.won_amount
+            ? <>You won <strong>${Number(item.won_amount).toLocaleString()}</strong>. </>
+            : <>Add how much you won so it counts. </>}
+          <button className="win-reported__edit" onClick={() => setAskWin(true)}>
+            {item.won_amount ? "Edit amount" : "Add amount"}
+          </button>
+        </p>
+      )}
+
+      {askWin && <WinForm item={item} onSaved={savedWin} onCancel={() => setAskWin(false)} />}
+
       {/* Application tracker */}
       <StatusTracker
         scholarshipId={item.id}
         current={status}
         onChange={onStatusChange}
+        onPickWon={() => setAskWin(true)}
       />
 
       {/* Remove */}

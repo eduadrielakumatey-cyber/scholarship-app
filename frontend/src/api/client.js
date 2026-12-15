@@ -144,8 +144,9 @@ export const swipeScholarship = (id, action) =>
 // --- Saved ---
 export const getSaved = () => request("/api/saved");
 export const unsaveScholarship = (id) => request(`/api/saved/${id}`, { method: "DELETE" });
-export const updateScholarshipStatus = (id, status) =>
-  request(`/api/saved/${id}/status`, { method: "PATCH", body: { status } });
+export const updateScholarshipStatus = (id, status, extra = {}) =>
+  request(`/api/saved/${id}/status`, { method: "PATCH", body: { status, ...extra } });
+export const getReportedWins = () => request("/api/stats/wins");
 
 // --- Applying ---
 // Essay library, reused across applications.

@@ -33,6 +33,12 @@ class Interaction(db.Model):
     # an up-to-date judgment and the scholarship gets another look. See
     # matching.py:_reentry_ids for the full rule and why it's designed
     # this way (bounded, no repeat spam, never re-shows unrelated passes).
+    # What the student says they actually received, entered when they mark
+    # an application "won". Only student-entered amounts count toward the
+    # public "students reported winning" total -- never the listed amount.
+    won_amount = db.Column(db.Numeric(10, 2), nullable=True)
+    won_at = db.Column(db.DateTime, nullable=True)
+
     interest_snapshot = db.Column(ARRAY(db.String), nullable=True)
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -49,5 +55,6 @@ class Interaction(db.Model):
             "scholarship_id": self.scholarship_id,
             "action": self.action,
             "app_status": self.app_status or "saved",
+            "won_amount": float(self.won_amount) if self.won_amount is not None else None,
             "created_at": self.created_at.isoformat(),
         }

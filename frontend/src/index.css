@@ -5277,3 +5277,48 @@ body.rich-focus-open {
   margin-top: 12px;
   text-decoration: none;
 }
+
+/* --- Did you win? / reported wins (Saved) --- */
+.did-you-win,
+.win-form {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef8f6;
+  border: 1px solid #bfe3dc;
+}
+.did-you-win__q,
+.win-form__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: #0f5a51;
+}
+.did-you-win__btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.did-you-win__btns button { flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.did-you-win__note,
+.win-form__note { margin: 8px 0 0; font-size: 0.82rem; color: #4b5b58; }
+.win-form__row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.win-form__dollar { font-weight: 700; color: #0f5a51; }
+.win-form__input {
+  flex: 1 1 100px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #9fd2c8;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.win-form__save { flex: none; width: auto; }
+.win-form__cancel,
+.win-reported__edit {
+  background: none;
+  border: none;
+  color: #0f7a6d;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 0.9rem;
+}
+.win-reported { margin: 10px 0; color: #0f5a51; }
