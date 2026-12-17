@@ -59,7 +59,7 @@ def update_profile():
         return jsonify({"error": "state must be a valid two-letter US state code"}), 400
     focus = current_app.config.get("FOCUS_STATES") or []
     if focus and "state" in data and data["state"] and data["state"].strip().upper() not in focus:
-        return jsonify({"error": "ScholarMatch is only for students in Maryland, Virginia and DC right now"}), 400
+        return jsonify({"error": f"ScholarMatch is only for students in {', '.join(focus)} right now"}), 400
 
     # Home county (Maryland): unlocks awards limited to one county's
     # students. null = not answered, so county-only awards stay hidden.

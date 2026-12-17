@@ -53,10 +53,10 @@ def _active_not_expired_query(today: date):
     query = Scholarship.query.filter(Scholarship.is_active.is_(True)).filter(
         db.or_(Scholarship.deadline.is_(None), Scholarship.deadline >= today)
     )
-    # ScholarMatch serves a few launch states (FOCUS_STATES: MD, VA, DC):
+    # ScholarMatch serves every state by default. If FOCUS_STATES is set,
     # only awards open to those states' students are shown -- their own plus
-    # national ones (no state limit). Each student then only sees their own
-    # state's (scoring.is_eligible). Clearing the setting shows everything.
+    # national ones (no state limit). Either way each student only sees
+    # their own state's (scoring.is_eligible).
     focus = current_app.config.get("FOCUS_STATES") or []
     if focus:
         query = query.filter(

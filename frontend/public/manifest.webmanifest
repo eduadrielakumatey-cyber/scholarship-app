@@ -1,7 +1,7 @@
 {
   "name": "ScholarMatch",
   "short_name": "ScholarMatch",
-  "description": "Maryland scholarships you can actually win. Free, no sign-up.",
+  "description": "AI scholarship essay writer and scholarships you can actually win. Free, no sign-up.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

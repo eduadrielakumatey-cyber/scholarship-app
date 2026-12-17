@@ -5,13 +5,14 @@
 // small working deck you can swipe, the three steps are clickable panels,
 // and the countdown ticks toward a real deadline.
 //
-// Everything shown comes from GET /api/public/preview (real, verified,
-// open scholarships), so nothing on this page is a made-up example. If
-// that request fails the page still renders, just without the live bits.
+// The hook is the AI essay writer: the hero shows it turning a student's
+// rough answers into a first draft (a labeled example). Everything else
+// comes from GET /api/public/preview (real, verified, open scholarships).
+// If that request fails the page still renders, just without the live bits.
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarClock, Check, ChevronDown, Heart, RotateCcw, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, ChevronDown, Heart, RotateCcw, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
 import { getPublicPreview } from "../api/client.js";
 import { GRADE_LEVELS, gradeLevelLabel } from "../constants/gradeLevels.js";
 import Guide from "../components/guide/Guide.jsx";
@@ -409,21 +410,126 @@ function HowItWorksSteps({ preview }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Essay demo (hero)                                                   */
+/* ------------------------------------------------------------------ */
+
+const DEMO_PROMPT = "Describe a challenge you faced and what you learned from it. (300 words)";
+const DEMO_ANSWERS = [
+  ["What happened?", "clubs kept running out of money by october. i went thru every receipt w the treasurer"],
+  ["What did you do?", "found vending machine money never got split. changed the rule in one meeting"],
+  ["Why does it matter to you?", "first club fair w every table full. want to study public policy"],
+];
+const DEMO_DRAFT =
+  "By October of my junior year, half the clubs at my school were broke. As treasurer's helper, I spent three lunches " +
+  "going through every receipt until I found the problem: vending machine money was never being split between clubs. " +
+  "I brought the numbers to one student government meeting, and we changed the rule that day. That spring, every table " +
+  "at our club fair was full. I learned that fixing things usually starts with the boring details nobody wants to read.";
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+  return reduced;
+}
+
+function EssayDemo() {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(reduced ? DEMO_DRAFT.length : 0);
+  const [run, setRun] = useState(0);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    if (reduced) {
+      setShown(DEMO_DRAFT.length);
+      return;
+    }
+    setShown(0);
+    let i = 0;
+    let timer;
+    const start = setTimeout(function tick() {
+      i = Math.min(DEMO_DRAFT.length, i + 3);
+      setShown(i);
+      if (i < DEMO_DRAFT.length) timer = setTimeout(tick, 28);
+    }, 900);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(timer);
+    };
+  }, [reduced, run]);
+
+  const done = shown >= DEMO_DRAFT.length;
+  return (
+    <div className="essay-demo" aria-label="Example of the AI essay writer">
+      <div className="essay-demo__bar">
+        <span className="essay-demo__tag">Example</span>
+        <span className="essay-demo__title">
+          <Wand2 size={15} aria-hidden="true" /> Draft with AI
+        </span>
+      </div>
+      <p className="essay-demo__prompt">
+        <span>Scholarship prompt</span>
+        {DEMO_PROMPT}
+      </p>
+      <ul className="essay-demo__answers">
+        {DEMO_ANSWERS.map(([q, a]) => (
+          <li key={q}>
+            <span className="essay-demo__q">{q}</span>
+            <span className="essay-demo__a">{a}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="essay-demo__draft" ref={boxRef}>
+        <span className="essay-demo__label">
+          <Sparkles size={14} aria-hidden="true" /> Your first draft
+        </span>
+        <p>
+          {DEMO_DRAFT.slice(0, shown)}
+          {!done && <span className="essay-demo__caret" aria-hidden="true" />}
+        </p>
+      </div>
+      <div className="essay-demo__foot">
+        <span>Built only from your answers. You make it yours.</span>
+        {done && !reduced && (
+          <button type="button" className="essay-demo__replay" onClick={() => setRun((r) => r + 1)}>
+            <RotateCcw size={14} aria-hidden="true" /> Replay
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
 const FAQ = [
   {
     q: "Is ScholarMatch free?",
-    a: "Yes, and there's no sign-up: no email or password. Building your deck and tracking deadlines are free.",
+    a: "Yes, and there's no sign-up: no email or password. Your deck, deadline tracking and the AI essay writer are free (in-app AI drafts have a small daily limit, and you can always use the free AI chat option instead).",
   },
   {
     q: "Can I apply through the app?",
     a: "You submit on each scholarship's own official form, but ScholarMatch gets you ready: the Apply screen shows what you need, lets you write and save your essay in the app (and reuse it for the next one), opens the official form, and tracks it once you've submitted.",
   },
   {
+    q: "How does the AI essay writer work?",
+    a: "Open any scholarship that needs an essay and tap Draft with AI. Answer a few questions about yourself in your own words (rough notes are fine). The AI turns them into a first draft written for that scholarship's exact prompt and word limit, using only what you told it. Then Get feedback points out what to strengthen as you rewrite it.",
+  },
+  {
+    q: "Is it okay to use AI on a scholarship essay?",
+    a: "It depends on the scholarship, and some don't allow AI-written essays, so always check the rules. ScholarMatch treats the draft as a starting point: it never invents facts about you, marks anything it needs you to fill in, and asks you to rewrite it in your own voice before you submit.",
+  },
+  {
     q: "Where does it work?",
-    a: "Maryland, Virginia and Washington, DC. It lists local scholarships (clubs, colleges, county funds and state grants), graduate fellowships, and national awards anyone in those places can win, and only shows you the ones open where you live. We'd rather do a few places really well before adding more.",
+    a: "All 50 states and DC. Your deck shows national awards plus the ones for your state and your colleges: college scholarship portals, state grants, community foundations and local clubs. Some states have more local listings than others so far, and we add more every day.",
   },
   {
     q: "Where do the scholarships come from?",
@@ -463,24 +569,26 @@ export default function Landing() {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="landing-nav__auth">
-          <Link to="/start" className="landing-btn landing-btn--dark">Start matching</Link>
+          <Link to="/start" className="landing-btn landing-btn--dark">Start free</Link>
         </div>
       </header>
 
       <section className="landing-hero">
         <div className="landing-hero__copy">
+          <p className="landing-kicker">
+            <Sparkles size={16} aria-hidden="true" /> AI scholarship essay writer
+          </p>
           <h1 className="landing-h1">
-            Local scholarships you can <span className="landing-underline">actually win</span>
+            Your story, turned into a scholarship essay <span className="landing-underline">in minutes</span>
           </h1>
           <p className="landing-lede">
-            Big scholarship sites show you every award in America. ScholarMatch finds the
-            money near you in Maryland, Virginia and DC, from local clubs, colleges, county funds and state grants, where
-            far fewer people apply. It hides what you can't win and keeps every deadline in one
-            place.
+            Answer a few questions in your own words. ScholarMatch&apos;s AI writes a first draft for that
+            scholarship&apos;s exact prompt, then coaches you while you make it yours. It also finds the
+            scholarships you can actually win, in all 50 states, and keeps every deadline in one place.
           </p>
           <div className="landing-ctas">
             <Link to="/start" className="landing-btn landing-btn--dark landing-btn--lg">
-              Start matching, no sign-up <ArrowRight size={18} />
+              Start free, no sign-up <ArrowRight size={18} />
             </Link>
             <a href="#how" className="landing-btn landing-btn--ghost landing-btn--lg">See how it works</a>
           </div>
@@ -490,10 +598,24 @@ export default function Landing() {
           {preview && (
             <p className="landing-note">
               <ShieldCheck size={16} aria-hidden="true" />
-              {preview.live_count} scholarships and fellowships open right now in Maryland, Virginia and DC. Every link goes to the
-              provider's own site.
+              {preview.live_count.toLocaleString()} scholarships and fellowships open right now. Every link goes to
+              the provider&apos;s own site.
             </p>
           )}
+        </div>
+        <div className="landing-hero__demo">
+          <EssayDemo />
+        </div>
+      </section>
+
+      <section className="landing-section landing-deck">
+        <div className="landing-deck__copy">
+          <h2 className="landing-h2">Then swipe through money you can win</h2>
+          <p className="landing-lede">
+            Big scholarship sites show you every award in America. Your deck hides what you can&apos;t win and
+            puts local money first: your colleges&apos; own scholarships, state grants and community funds, where
+            far fewer people apply. Try it: swipe right to save, left to pass.
+          </p>
         </div>
         <div className="landing-hero__demo">
           {cards.length > 0 ? (
@@ -558,9 +680,9 @@ export default function Landing() {
 
       <section className="landing-final">
         <Guide mood="happy" message="I'll be right here to walk you through it." size={96} bubble="below" />
-        <h2 className="landing-h2">Your deck is two minutes away</h2>
+        <h2 className="landing-h2">Your first draft is minutes away</h2>
         <Link to="/start" className="landing-btn landing-btn--dark landing-btn--lg">
-          Start matching, no sign-up <ArrowRight size={18} />
+          Start free, no sign-up <ArrowRight size={18} />
         </Link>
       </section>
 

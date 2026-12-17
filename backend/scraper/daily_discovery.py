@@ -71,6 +71,7 @@ from scraper.link_checker import (
     REQUEST_DELAY_SECONDS,
     REQUEST_TIMEOUT_SECONDS,
     USER_AGENT,
+    polite_get,
     check_url,
 )
 from app.utils.validators import GRADE_LEVEL_CODES, MD_COUNTIES, US_STATE_CODES, normalize_interests
@@ -419,7 +420,7 @@ def page_questions(url: str, essay_required) -> list[dict]:
     from app.services import questions as Q
 
     try:
-        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=REQUEST_TIMEOUT_SECONDS)
+        resp = polite_get(url, headers={"User-Agent": USER_AGENT}, timeout=REQUEST_TIMEOUT_SECONDS)
     except requests.exceptions.RequestException:
         return []
     if resp.status_code != 200:
@@ -447,7 +448,7 @@ def general_app_essay_problem(c: dict) -> str | None:
         return "essay_source_url must be https"
     if url not in _SOURCE_PAGES:
         try:
-            resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp = polite_get(url, headers={"User-Agent": USER_AGENT}, timeout=REQUEST_TIMEOUT_SECONDS)
             _SOURCE_PAGES[url] = resp.content.decode("utf-8", errors="replace") if resp.status_code == 200 else ""
         except requests.exceptions.RequestException:
             _SOURCE_PAGES[url] = ""
@@ -534,7 +535,7 @@ def render_page(url: str) -> tuple[str | None, str]:
 def fetch_page(url: str) -> tuple[str | None, str, str]:
     """Returns (visible_text or None, final_url, error)."""
     try:
-        resp = requests.get(
+        resp = polite_get(
             url, headers={"User-Agent": USER_AGENT}, timeout=REQUEST_TIMEOUT_SECONDS, allow_redirects=True
         )
     except requests.exceptions.RequestException as exc:

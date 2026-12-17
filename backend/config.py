@@ -38,10 +38,10 @@ class BaseConfig:
     # and replace ones older than 4 minutes instead of failing a request.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 240}
 
-    # Launch market: only scholarships open to these states' students (plus
-    # national ones) are shown, and profiles must be from one of them.
-    # Comma-separated; set FOCUS_STATES="" to go fully national.
-    FOCUS_STATES = [s.strip().upper() for s in os.environ.get("FOCUS_STATES", "MD,VA,DC").split(",") if s.strip()]
+    # Optional launch market: when set (comma-separated, e.g. "MD,VA,DC"),
+    # only those states' awards plus national ones are shown and profiles
+    # must be from one of them. Empty (the default) = all 50 states and DC.
+    FOCUS_STATES = [s.strip().upper() for s in os.environ.get("FOCUS_STATES", "").split(",") if s.strip()]
 
     # Essay Coach (AI feedback). Off unless an Anthropic API key is set.
     # COACH_MODEL defaults to Claude Haiku 5.5 (the cheapest); COACH_DAILY_LIMIT

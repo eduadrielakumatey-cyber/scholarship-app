@@ -1,0 +1,1637 @@
+{
+ "adelphi": {
+  "school": "Adelphi University",
+  "state": "NY",
+  "two_year": false
+ },
+ "adrian": {
+  "school": "Adrian College",
+  "state": "MI",
+  "two_year": false
+ },
+ "alamo": {
+  "school": "Alamo Colleges District",
+  "state": "TX",
+  "two_year": false
+ },
+ "alaskapacific": {
+  "school": "Alaska Pacific University",
+  "state": "AK",
+  "two_year": false
+ },
+ "allegany": {
+  "school": "Allegany College of Maryland",
+  "state": "MD",
+  "two_year": true
+ },
+ "alvincollege": {
+  "school": "Alvin Community College",
+  "state": "TX",
+  "two_year": false
+ },
+ "artcenter": {
+  "school": "Art Center College of Design",
+  "state": "CA",
+  "two_year": false
+ },
+ "asburyseminary": {
+  "school": "Asbury Theological Seminary",
+  "state": "KY",
+  "two_year": false
+ },
+ "astate": {
+  "school": "Arkansas State University",
+  "state": "AR",
+  "two_year": false
+ },
+ "austincc": {
+  "school": "Austin Community College",
+  "state": "TX",
+  "two_year": false
+ },
+ "bc": {
+  "school": "Boston College",
+  "state": "MA",
+  "two_year": false
+ },
+ "bccc": {
+  "school": "Baltimore City Community College",
+  "state": "MD",
+  "two_year": true
+ },
+ "bemidjistate": {
+  "school": "Bemidji State University",
+  "state": "MN",
+  "two_year": false
+ },
+ "bergen": {
+  "school": "Bergen Community College",
+  "state": "NJ",
+  "two_year": true
+ },
+ "berkshirecc": {
+  "school": "Berkshire Community College",
+  "state": "MA",
+  "two_year": true
+ },
+ "bgsu": {
+  "school": "Bowling Green State University",
+  "state": "OH",
+  "two_year": false
+ },
+ "biola": {
+  "school": "Biola University",
+  "state": "CA",
+  "two_year": false
+ },
+ "boisestate": {
+  "school": "Boise State",
+  "state": "ID",
+  "two_year": false
+ },
+ "bradley": {
+  "school": "Bradley University",
+  "state": "IL",
+  "two_year": false
+ },
+ "brockport": {
+  "school": "SUNY Brockport",
+  "state": "NY",
+  "two_year": false
+ },
+ "bsu": {
+  "school": "Ball State University",
+  "state": "IN",
+  "two_year": false
+ },
+ "buffalo": {
+  "school": "University at Buffalo",
+  "state": "NY",
+  "two_year": false
+ },
+ "buffalostate": {
+  "school": "Buffalo State",
+  "state": "NY",
+  "two_year": false
+ },
+ "butler": {
+  "school": "Butler University",
+  "state": "IN",
+  "two_year": false
+ },
+ "butlercc": {
+  "school": "Butler Community College",
+  "state": "KS",
+  "two_year": true
+ },
+ "butte": {
+  "school": "Butte - Glenn Community College District",
+  "state": "CA",
+  "two_year": true
+ },
+ "callutheran": {
+  "school": "California Lutheran University",
+  "state": "CA",
+  "two_year": false
+ },
+ "calstatela": {
+  "school": "Cal State L.A.",
+  "state": "CA",
+  "two_year": false
+ },
+ "calvin": {
+  "school": "Calvin University",
+  "state": "MI",
+  "two_year": false
+ },
+ "canton": {
+  "school": "SUNY College of Technology at Canton",
+  "state": "NY",
+  "two_year": false
+ },
+ "carroll": {
+  "school": "Carroll College",
+  "state": "MT",
+  "two_year": false
+ },
+ "cau": {
+  "school": "Clark Atlanta University",
+  "state": "GA",
+  "two_year": false
+ },
+ "cbu": {
+  "school": "Christian Brothers University",
+  "state": "TN",
+  "two_year": false
+ },
+ "ccc": {
+  "school": "City Colleges of Chicago",
+  "state": "IL",
+  "two_year": true
+ },
+ "ccd": {
+  "school": "Community College of Denver",
+  "state": "CO",
+  "two_year": false
+ },
+ "ccga": {
+  "school": "College of Coastal Georgia",
+  "state": "GA",
+  "two_year": false
+ },
+ "ccp": {
+  "school": "Community College of Philadelphia",
+  "state": "PA",
+  "two_year": true
+ },
+ "ccsu": {
+  "school": "Central Connecticut State University",
+  "state": "CT",
+  "two_year": false
+ },
+ "cdrewu": {
+  "school": "Charles R. Drew University of Medicine and Science",
+  "state": "CA",
+  "two_year": false
+ },
+ "cecil": {
+  "school": "Cecil College",
+  "state": "MD",
+  "two_year": true
+ },
+ "centre": {
+  "school": "Big State University",
+  "state": "KY",
+  "two_year": false
+ },
+ "cfcc": {
+  "school": "Cape Fear Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "cfk": {
+  "school": "The College of the Florida Keys",
+  "state": "FL",
+  "two_year": false
+ },
+ "chemeketa": {
+  "school": "Chemeketa Community College",
+  "state": "OR",
+  "two_year": false
+ },
+ "chipola": {
+  "school": "Chipola College",
+  "state": "FL",
+  "two_year": false
+ },
+ "ciachef": {
+  "school": "Culinary Institute of America",
+  "state": "NY",
+  "two_year": false
+ },
+ "cincinnatistate": {
+  "school": "Cincinnati State Technical and Community College",
+  "state": "OH",
+  "two_year": false
+ },
+ "citadel": {
+  "school": "Citadel Military College of South Carolina",
+  "state": "SC",
+  "two_year": false
+ },
+ "citruscollege": {
+  "school": "Citrus College",
+  "state": "CA",
+  "two_year": true
+ },
+ "clcillinois": {
+  "school": "College of Lake County",
+  "state": "IL",
+  "two_year": true
+ },
+ "clevelandcc": {
+  "school": "Cleveland Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "cmc": {
+  "school": "Claremont McKenna College Stewardship",
+  "state": "CA",
+  "two_year": false
+ },
+ "cnm": {
+  "school": "Central New Mexico Community College",
+  "state": "NM",
+  "two_year": true
+ },
+ "coastline": {
+  "school": "Coastline College",
+  "state": "CA",
+  "two_year": true
+ },
+ "cod": {
+  "school": "College of DuPage",
+  "state": "IL",
+  "two_year": true
+ },
+ "colby": {
+  "school": "Colby College",
+  "state": "ME",
+  "two_year": false
+ },
+ "colby-sawyer": {
+  "school": "Colby-Sawyer University",
+  "state": "NH",
+  "two_year": false
+ },
+ "colorado": {
+  "school": "University of Colorado Boulder",
+  "state": "CO",
+  "two_year": false
+ },
+ "coloradomesa": {
+  "school": "Colorado Mesa University",
+  "state": "CO",
+  "two_year": false
+ },
+ "coloradomtn": {
+  "school": "Colorado Mountain College",
+  "state": "CO",
+  "two_year": false
+ },
+ "colostate": {
+  "school": "Colorado State University",
+  "state": "CO",
+  "two_year": false
+ },
+ "contracosta": {
+  "school": "Contra Costa College",
+  "state": "CA",
+  "two_year": true
+ },
+ "coppin": {
+  "school": "Coppin State University",
+  "state": "MD",
+  "two_year": false
+ },
+ "cortland": {
+  "school": "State University of New York at Cortland",
+  "state": "NY",
+  "two_year": false
+ },
+ "cpcc": {
+  "school": "Central Piedmont Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "cscc": {
+  "school": "Columbus State Community College",
+  "state": "OH",
+  "two_year": false
+ },
+ "csi": {
+  "school": "College of Southern Idaho",
+  "state": "ID",
+  "two_year": false
+ },
+ "csmd": {
+  "school": "College of Southern Maryland",
+  "state": "MD",
+  "two_year": true
+ },
+ "csulb": {
+  "school": "California State University - Long Beach",
+  "state": "CA",
+  "two_year": false
+ },
+ "csun": {
+  "school": "California State University-Northridge",
+  "state": "CA",
+  "two_year": false
+ },
+ "csus": {
+  "school": "Sacramento State",
+  "state": "CA",
+  "two_year": false
+ },
+ "csustan": {
+  "school": "California State University-Stanislaus",
+  "state": "CA",
+  "two_year": false
+ },
+ "cuesta": {
+  "school": "Cuesta College",
+  "state": "CA",
+  "two_year": true
+ },
+ "dacc": {
+  "school": "Danville Area Community College",
+  "state": "IL",
+  "two_year": true
+ },
+ "dallascollege": {
+  "school": "Dallas College",
+  "state": "TX",
+  "two_year": false
+ },
+ "dartmouth": {
+  "school": "Dartmouth College",
+  "state": "NH",
+  "two_year": false
+ },
+ "delta": {
+  "school": "Delta College",
+  "state": "MI",
+  "two_year": true
+ },
+ "deltastate": {
+  "school": "Delta State University",
+  "state": "MS",
+  "two_year": false
+ },
+ "depaul": {
+  "school": "DePaul University",
+  "state": "IL",
+  "two_year": false
+ },
+ "dickinson": {
+  "school": "Dickinson College",
+  "state": "PA",
+  "two_year": false
+ },
+ "dmacc": {
+  "school": "Des Moines Area Community College",
+  "state": "IA",
+  "two_year": true
+ },
+ "drexel": {
+  "school": "Drexel University",
+  "state": "PA",
+  "two_year": false
+ },
+ "durhamtech": {
+  "school": "Durham Technical Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "dvc": {
+  "school": "Diablo Valley College",
+  "state": "CA",
+  "two_year": true
+ },
+ "easternflorida": {
+  "school": "Eastern Florida State College",
+  "state": "FL",
+  "two_year": false
+ },
+ "ecc": {
+  "school": "SUNY Erie Community College",
+  "state": "NY",
+  "two_year": true
+ },
+ "ecok": {
+  "school": "East Central University",
+  "state": "OK",
+  "two_year": false
+ },
+ "ecsu": {
+  "school": "Elizabeth City State University",
+  "state": "NC",
+  "two_year": false
+ },
+ "ecu": {
+  "school": "East Carolina University",
+  "state": "NC",
+  "two_year": false
+ },
+ "eiu": {
+  "school": "Eastern Illinois University",
+  "state": "IL",
+  "two_year": false
+ },
+ "emory": {
+  "school": "Emory University",
+  "state": "GA",
+  "two_year": false
+ },
+ "evms": {
+  "school": "Eastern Virginia Medical School",
+  "state": "VA",
+  "two_year": false
+ },
+ "famu": {
+  "school": "Florida A&M University",
+  "state": "FL",
+  "two_year": false
+ },
+ "faytechcc": {
+  "school": "Fayetteville Technical Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "fdtc": {
+  "school": "Florence Darlington Technical College",
+  "state": "SC",
+  "two_year": true
+ },
+ "fhda": {
+  "school": "Foothill-DeAnza Community College District",
+  "state": "CA",
+  "two_year": false
+ },
+ "fhu": {
+  "school": "Freed-Hardeman University",
+  "state": "TN",
+  "two_year": false
+ },
+ "fitchburgstate": {
+  "school": "Fitchburg State",
+  "state": "MA",
+  "two_year": false
+ },
+ "fiu": {
+  "school": "Florida International University",
+  "state": "FL",
+  "two_year": false
+ },
+ "fortlewis": {
+  "school": "Fort Lewis College",
+  "state": "CO",
+  "two_year": false
+ },
+ "frederick": {
+  "school": "Frederick Community College",
+  "state": "MD",
+  "two_year": true
+ },
+ "fresnostate": {
+  "school": "Fresno State",
+  "state": "CA",
+  "two_year": false
+ },
+ "frostburg": {
+  "school": "Frostburg State University",
+  "state": "MD",
+  "two_year": false
+ },
+ "fsu": {
+  "school": "Florida State University",
+  "state": "FL",
+  "two_year": false
+ },
+ "fvcc": {
+  "school": "Flathead Valley Community College",
+  "state": "MT",
+  "two_year": true
+ },
+ "gaston": {
+  "school": "Gaston College",
+  "state": "NC",
+  "two_year": true
+ },
+ "gavilan": {
+  "school": "Gavilan College (District)",
+  "state": "CA",
+  "two_year": true
+ },
+ "gcccd": {
+  "school": "Grossmont-Cuyamaca Community College District",
+  "state": "CA",
+  "two_year": true
+ },
+ "geneseo": {
+  "school": "SUNY College at Geneseo",
+  "state": "NY",
+  "two_year": false
+ },
+ "glendale": {
+  "school": "Glendale Community College",
+  "state": "CA",
+  "two_year": true
+ },
+ "goldenwestcollege": {
+  "school": "Golden West College",
+  "state": "CA",
+  "two_year": true
+ },
+ "gratz": {
+  "school": "Gratz College",
+  "state": "PA",
+  "two_year": false
+ },
+ "grcc": {
+  "school": "Grand Rapids Community College",
+  "state": "MI",
+  "two_year": true
+ },
+ "gsu": {
+  "school": "Georgia State University",
+  "state": "GA",
+  "two_year": false
+ },
+ "gulfcoast": {
+  "school": "Gulf Coast State College",
+  "state": "FL",
+  "two_year": false
+ },
+ "gvltec": {
+  "school": "Greenville Tech",
+  "state": "SC",
+  "two_year": false
+ },
+ "gwu": {
+  "school": "George Washington University",
+  "state": "DC",
+  "two_year": false
+ },
+ "hacc": {
+  "school": "Harrisburg Area Community College",
+  "state": "PA",
+  "two_year": true
+ },
+ "hagerstowncc": {
+  "school": "Hagerstown Community College",
+  "state": "MD",
+  "two_year": true
+ },
+ "hancockcollege": {
+  "school": "Allan Hancock College",
+  "state": "CA",
+  "two_year": true
+ },
+ "harpercollege": {
+  "school": "Harper College",
+  "state": "IL",
+  "two_year": true
+ },
+ "highpoint": {
+  "school": "High Point University",
+  "state": "NC",
+  "two_year": false
+ },
+ "hillsdale": {
+  "school": "Hillsdale College",
+  "state": "MI",
+  "two_year": false
+ },
+ "hssu": {
+  "school": "Harris-Stowe State University",
+  "state": "MO",
+  "two_year": false
+ },
+ "hsu": {
+  "school": "Henderson State University",
+  "state": "AR",
+  "two_year": false
+ },
+ "hvcc": {
+  "school": "Hudson Valley Community College",
+  "state": "NY",
+  "two_year": true
+ },
+ "isu": {
+  "school": "Idaho State University",
+  "state": "ID",
+  "two_year": false
+ },
+ "iu": {
+  "school": "Indiana University",
+  "state": "IN",
+  "two_year": false
+ },
+ "ivc": {
+  "school": "Irvine Valley College",
+  "state": "CA",
+  "two_year": true
+ },
+ "jsums": {
+  "school": "Jackson State University",
+  "state": "MS",
+  "two_year": false
+ },
+ "kctcs": {
+  "school": "Kentucky Community and Technical College System",
+  "state": "KY",
+  "two_year": true
+ },
+ "keene": {
+  "school": "Keene State College",
+  "state": "NH",
+  "two_year": false
+ },
+ "ku": {
+  "school": "University of Kansas",
+  "state": "KS",
+  "two_year": false
+ },
+ "kvcc": {
+  "school": "Kalamazoo Valley Community College",
+  "state": "MI",
+  "two_year": true
+ },
+ "lander": {
+  "school": "Lander University",
+  "state": "SC",
+  "two_year": false
+ },
+ "lanecc": {
+  "school": "Lane Community College",
+  "state": "OR",
+  "two_year": false
+ },
+ "latech": {
+  "school": "Louisiana Tech University",
+  "state": "LA",
+  "two_year": false
+ },
+ "lee": {
+  "school": "Lee College",
+  "state": "TX",
+  "two_year": true
+ },
+ "lewisu": {
+  "school": "Lewis University",
+  "state": "IL",
+  "two_year": false
+ },
+ "lmu": {
+  "school": "Loyola Marymount University",
+  "state": "CA",
+  "two_year": false
+ },
+ "losmedanos": {
+  "school": "Los Medanos College",
+  "state": "CA",
+  "two_year": true
+ },
+ "losrios": {
+  "school": "Los Rios Community College District",
+  "state": "CA",
+  "two_year": true
+ },
+ "lstc": {
+  "school": "Lutheran School of Theology at Chicago",
+  "state": "IL",
+  "two_year": false
+ },
+ "lsu": {
+  "school": "Louisiana State University and Agricultural & Mechanical College",
+  "state": "LA",
+  "two_year": false
+ },
+ "luc": {
+  "school": "Loyola University Chicago",
+  "state": "IL",
+  "two_year": false
+ },
+ "luthersem": {
+  "school": "Luther Seminary",
+  "state": "MN",
+  "two_year": false
+ },
+ "macomb": {
+  "school": "Macomb Community College",
+  "state": "MI",
+  "two_year": true
+ },
+ "maritime": {
+  "school": "Massachusetts Maritime Academy",
+  "state": "MA",
+  "two_year": false
+ },
+ "marywood": {
+  "school": "Marywood University",
+  "state": "PA",
+  "two_year": false
+ },
+ "mc3": {
+  "school": "Montgomery County Community College",
+  "state": "PA",
+  "two_year": true
+ },
+ "mcc": {
+  "school": "Mott Community College",
+  "state": "MI",
+  "two_year": true
+ },
+ "memphis": {
+  "school": "The University of Memphis",
+  "state": "TN",
+  "two_year": false
+ },
+ "mhcc": {
+  "school": "Mt. Hood Community College",
+  "state": "OR",
+  "two_year": false
+ },
+ "minotstateu": {
+  "school": "Minot State University",
+  "state": "ND",
+  "two_year": false
+ },
+ "mmc": {
+  "school": "Meharry Medical College",
+  "state": "TN",
+  "two_year": false
+ },
+ "mnsu": {
+  "school": "Minnesota State University - Mankato",
+  "state": "MN",
+  "two_year": false
+ },
+ "mnwest": {
+  "school": "Minnesota West Community and Technical College",
+  "state": "MN",
+  "two_year": true
+ },
+ "monroeccc": {
+  "school": "Monroe County Community College",
+  "state": "MI",
+  "two_year": true
+ },
+ "montana": {
+  "school": "Montana State University-Cat",
+  "state": "MT",
+  "two_year": false
+ },
+ "montevallo": {
+  "school": "University of Montevallo",
+  "state": "AL",
+  "two_year": false
+ },
+ "montgomerycollege": {
+  "school": "Montgomery College",
+  "state": "MD",
+  "two_year": true
+ },
+ "morainevalley": {
+  "school": "Moraine Valley Community College",
+  "state": "IL",
+  "two_year": true
+ },
+ "moreheadstate": {
+  "school": "Morehead State University",
+  "state": "KY",
+  "two_year": false
+ },
+ "morgan": {
+  "school": "Morgan State University",
+  "state": "MD",
+  "two_year": false
+ },
+ "msstate": {
+  "school": "Mississippi State University",
+  "state": "MS",
+  "two_year": false
+ },
+ "mssu": {
+  "school": "Missouri Southern State University Financial Aid",
+  "state": "MO",
+  "two_year": false
+ },
+ "msu": {
+  "school": "Michigan State University",
+  "state": "MI",
+  "two_year": false
+ },
+ "msubillings": {
+  "school": "Montana State University Billings",
+  "state": "MT",
+  "two_year": false
+ },
+ "msudenver": {
+  "school": "Metropolitan State University of Denver",
+  "state": "CO",
+  "two_year": false
+ },
+ "mtech": {
+  "school": "Montana Technological University",
+  "state": "MT",
+  "two_year": true
+ },
+ "mtsac": {
+  "school": "Mt. San Antonio College",
+  "state": "CA",
+  "two_year": true
+ },
+ "musc": {
+  "school": "Medical University of South Carolina",
+  "state": "SC",
+  "two_year": false
+ },
+ "nbc": {
+  "school": "Nazarene Bible College",
+  "state": "CO",
+  "two_year": false
+ },
+ "ncc": {
+  "school": "Nassau Community College",
+  "state": "NY",
+  "two_year": true
+ },
+ "nccu": {
+  "school": "North Carolina Central University",
+  "state": "NC",
+  "two_year": false
+ },
+ "ncmich": {
+  "school": "North Central Michigan College",
+  "state": "MI",
+  "two_year": true
+ },
+ "ncsu": {
+  "school": "NC State",
+  "state": "NC",
+  "two_year": false
+ },
+ "nctc": {
+  "school": "North Central Texas College",
+  "state": "TX",
+  "two_year": true
+ },
+ "nd": {
+  "school": "University of Notre Dame",
+  "state": "IN",
+  "two_year": false
+ },
+ "ndsu": {
+  "school": "North Dakota State University - Main Campus",
+  "state": "ND",
+  "two_year": false
+ },
+ "neiu": {
+  "school": "Northeastern Illinois University",
+  "state": "IL",
+  "two_year": false
+ },
+ "newpaltz": {
+  "school": "State University of New York at New Paltz",
+  "state": "NY",
+  "two_year": false
+ },
+ "niu": {
+  "school": "Northern Illinois University",
+  "state": "IL",
+  "two_year": false
+ },
+ "northampton": {
+  "school": "Northampton Community College",
+  "state": "PA",
+  "two_year": true
+ },
+ "northwestern": {
+  "school": "Northwestern University-Student Enrichment Services",
+  "state": "IL",
+  "two_year": false
+ },
+ "nsula": {
+  "school": "Northwestern State University",
+  "state": "LA",
+  "two_year": false
+ },
+ "oakton": {
+  "school": "Oakton College",
+  "state": "IL",
+  "two_year": true
+ },
+ "ocean": {
+  "school": "Ocean County College",
+  "state": "NJ",
+  "two_year": true
+ },
+ "okcu": {
+  "school": "Oklahoma City University",
+  "state": "OK",
+  "two_year": false
+ },
+ "olivet": {
+  "school": "Olivet Nazarene University",
+  "state": "IL",
+  "two_year": false
+ },
+ "oswego": {
+  "school": "State University of New York at Oswego",
+  "state": "NY",
+  "two_year": false
+ },
+ "otc": {
+  "school": "Ozarks Tech",
+  "state": "MO",
+  "two_year": false
+ },
+ "owens": {
+  "school": "Owens Community College",
+  "state": "OH",
+  "two_year": true
+ },
+ "pace": {
+  "school": "Pace University",
+  "state": "NY",
+  "two_year": false
+ },
+ "pacific": {
+  "school": "University of the Pacific",
+  "state": "CA",
+  "two_year": false
+ },
+ "palomar": {
+  "school": "Palomar College",
+  "state": "CA",
+  "two_year": true
+ },
+ "parisjc": {
+  "school": "Paris Junior College",
+  "state": "TX",
+  "two_year": true
+ },
+ "pasadena": {
+  "school": "Pasadena City College",
+  "state": "CA",
+  "two_year": true
+ },
+ "pepperdine": {
+  "school": "Pepperdine University",
+  "state": "CA",
+  "two_year": false
+ },
+ "pgcc": {
+  "school": "Prince George's Community College",
+  "state": "MD",
+  "two_year": true
+ },
+ "piedmontcc": {
+  "school": "Piedmont Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "pittcc": {
+  "school": "Pitt Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "plymouth": {
+  "school": "Plymouth State University",
+  "state": "NH",
+  "two_year": false
+ },
+ "polk": {
+  "school": "Polk State College",
+  "state": "FL",
+  "two_year": false
+ },
+ "potsdam": {
+  "school": "SUNY College at Potsdam",
+  "state": "NY",
+  "two_year": false
+ },
+ "prairiestate": {
+  "school": "Prairie State College",
+  "state": "IL",
+  "two_year": true
+ },
+ "pstcc": {
+  "school": "Pellissippi State Community College",
+  "state": "TN",
+  "two_year": true
+ },
+ "pvamu": {
+  "school": "Prairie View A&M University",
+  "state": "TX",
+  "two_year": false
+ },
+ "ramapo": {
+  "school": "Ramapo College of New Jersey",
+  "state": "NJ",
+  "two_year": false
+ },
+ "rcc": {
+  "school": "Riverside Community College District",
+  "state": "CA",
+  "two_year": true
+ },
+ "rccc": {
+  "school": "Rowan-Cabarrus Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "rhodes": {
+  "school": "Rhodes College",
+  "state": "TN",
+  "two_year": false
+ },
+ "richland": {
+  "school": "Richland Community College",
+  "state": "IL",
+  "two_year": true
+ },
+ "ridgewater": {
+  "school": "Ridgewater College",
+  "state": "MN",
+  "two_year": true
+ },
+ "riverland": {
+  "school": "Riverland Community College",
+  "state": "MN",
+  "two_year": true
+ },
+ "roanestate": {
+  "school": "Roane State Community College",
+  "state": "TN",
+  "two_year": true
+ },
+ "rockvalleycollege": {
+  "school": "Rock Valley College",
+  "state": "IL",
+  "two_year": true
+ },
+ "rrcc": {
+  "school": "Red Rocks Community College",
+  "state": "CO",
+  "two_year": false
+ },
+ "rsu": {
+  "school": "Rogers State University",
+  "state": "OK",
+  "two_year": false
+ },
+ "saddleback": {
+  "school": "Saddleback College",
+  "state": "CA",
+  "two_year": true
+ },
+ "saintleo": {
+  "school": "Saint Leo University",
+  "state": "FL",
+  "two_year": false
+ },
+ "saintpaul": {
+  "school": "Saint Paul College",
+  "state": "MN",
+  "two_year": true
+ },
+ "salemstate": {
+  "school": "Salem State University",
+  "state": "MA",
+  "two_year": false
+ },
+ "salisbury": {
+  "school": "Salisbury University",
+  "state": "MD",
+  "two_year": false
+ },
+ "samuelmerritt": {
+  "school": "Samuel Merritt University",
+  "state": "CA",
+  "two_year": false
+ },
+ "sc": {
+  "school": "University of South Carolina-Columbia",
+  "state": "SC",
+  "two_year": false
+ },
+ "sc4": {
+  "school": "St. Clair County Community College",
+  "state": "MI",
+  "two_year": true
+ },
+ "sco": {
+  "school": "Southern College of Optometry",
+  "state": "TN",
+  "two_year": false
+ },
+ "scsu": {
+  "school": "South Carolina State University",
+  "state": "SC",
+  "two_year": false
+ },
+ "sdmesa": {
+  "school": "San Diego Mesa College",
+  "state": "CA",
+  "two_year": false
+ },
+ "sdmiramar": {
+  "school": "San Diego Miramar College",
+  "state": "CA",
+  "two_year": true
+ },
+ "sdsu": {
+  "school": "San Diego State University",
+  "state": "CA",
+  "two_year": false
+ },
+ "se": {
+  "school": "Southeastern Oklahoma State University",
+  "state": "OK",
+  "two_year": false
+ },
+ "senmc": {
+  "school": "Southeast New Mexico College",
+  "state": "NM",
+  "two_year": true
+ },
+ "sfccmo": {
+  "school": "State Fair Community College",
+  "state": "MO",
+  "two_year": true
+ },
+ "sfcm": {
+  "school": "San Francisco Conservatory of Music",
+  "state": "CA",
+  "two_year": false
+ },
+ "sfsu": {
+  "school": "San Francisco State University",
+  "state": "CA",
+  "two_year": false
+ },
+ "shastacollege": {
+  "school": "Shasta College",
+  "state": "CA",
+  "two_year": false
+ },
+ "shawneecc": {
+  "school": "Shawnee Community College",
+  "state": "IL",
+  "two_year": true
+ },
+ "shsu": {
+  "school": "Sam Houston State University",
+  "state": "TX",
+  "two_year": false
+ },
+ "shu": {
+  "school": "Seton Hall University",
+  "state": "NJ",
+  "two_year": false
+ },
+ "siu": {
+  "school": "Southern Illinois University Carbondale",
+  "state": "IL",
+  "two_year": false
+ },
+ "siue": {
+  "school": "Southern Illinois University Edwardsville",
+  "state": "IL",
+  "two_year": false
+ },
+ "sjeccd": {
+  "school": "San Jose Evergreen Community College",
+  "state": "CA",
+  "two_year": true
+ },
+ "slu": {
+  "school": "Saint Louis University",
+  "state": "MO",
+  "two_year": false
+ },
+ "smc": {
+  "school": "Santa Monica College",
+  "state": "CA",
+  "two_year": false
+ },
+ "smccd": {
+  "school": "San Mateo County Community College District Office",
+  "state": "CA",
+  "two_year": false
+ },
+ "southplainscollege": {
+  "school": "South Plains College",
+  "state": "TX",
+  "two_year": true
+ },
+ "stjohns": {
+  "school": "St. John's University",
+  "state": "NY",
+  "two_year": false
+ },
+ "stlcc": {
+  "school": "St. Louis Community College",
+  "state": "MO",
+  "two_year": false
+ },
+ "stmarytx": {
+  "school": "St. Mary's University",
+  "state": "TX",
+  "two_year": false
+ },
+ "stockton": {
+  "school": "Stockton University",
+  "state": "NJ",
+  "two_year": false
+ },
+ "stthom": {
+  "school": "University of St. Thomas",
+  "state": "TX",
+  "two_year": false
+ },
+ "stu": {
+  "school": "Saint Thomas University",
+  "state": "FL",
+  "two_year": false
+ },
+ "sunymaritime": {
+  "school": "SUNY Maritime College",
+  "state": "NY",
+  "two_year": false
+ },
+ "sunyorange": {
+  "school": "SUNY Orange County Community College",
+  "state": "NY",
+  "two_year": true
+ },
+ "sunyulster": {
+  "school": "Ulster County Community College",
+  "state": "NY",
+  "two_year": true
+ },
+ "svsu": {
+  "school": "Saginaw Valley State University",
+  "state": "MI",
+  "two_year": false
+ },
+ "swccd": {
+  "school": "Southwestern College",
+  "state": "CA",
+  "two_year": true
+ },
+ "syracuse": {
+  "school": "Syracuse University",
+  "state": "NY",
+  "two_year": false
+ },
+ "tccd": {
+  "school": "Tarrant County College",
+  "state": "TX",
+  "two_year": true
+ },
+ "tcu": {
+  "school": "Texas Christian University",
+  "state": "TX",
+  "two_year": false
+ },
+ "thiel": {
+  "school": "Thiel College",
+  "state": "PA",
+  "two_year": false
+ },
+ "tjc": {
+  "school": "Tyler Junior College",
+  "state": "TX",
+  "two_year": false
+ },
+ "tnstate": {
+  "school": "Tennessee State University",
+  "state": "TN",
+  "two_year": false
+ },
+ "tompkinscortland": {
+  "school": "Tompkins Cortland Community College",
+  "state": "NY",
+  "two_year": true
+ },
+ "towson": {
+  "school": "Towson University",
+  "state": "MD",
+  "two_year": false
+ },
+ "tri-c": {
+  "school": "Cuyahoga Community College",
+  "state": "OH",
+  "two_year": true
+ },
+ "trinidadstate": {
+  "school": "Trinidad State College",
+  "state": "CO",
+  "two_year": false
+ },
+ "trinitydc": {
+  "school": "Trinity Washington University",
+  "state": "DC",
+  "two_year": false
+ },
+ "tsu": {
+  "school": "Texas Southern University",
+  "state": "TX",
+  "two_year": false
+ },
+ "tulsacc": {
+  "school": "Tulsa Community College",
+  "state": "OK",
+  "two_year": true
+ },
+ "tuskegee": {
+  "school": "Tuskegee University",
+  "state": "AL",
+  "two_year": false
+ },
+ "twu": {
+  "school": "Texas Woman's University",
+  "state": "TX",
+  "two_year": false
+ },
+ "ua": {
+  "school": "The University of Alabama",
+  "state": "AL",
+  "two_year": false
+ },
+ "uakron": {
+  "school": "The University of Akron",
+  "state": "OH",
+  "two_year": false
+ },
+ "uark": {
+  "school": "University of Arkansas",
+  "state": "AR",
+  "two_year": false
+ },
+ "ubalt": {
+  "school": "University of Baltimore",
+  "state": "MD",
+  "two_year": false
+ },
+ "uca": {
+  "school": "University of Central Arkansas",
+  "state": "AR",
+  "two_year": false
+ },
+ "uccs": {
+  "school": "University of Colorado Colorado Springs",
+  "state": "CO",
+  "two_year": false
+ },
+ "ucf": {
+  "school": "University of Central Florida",
+  "state": "FL",
+  "two_year": false
+ },
+ "ucla": {
+  "school": "University of California-Los Angeles",
+  "state": "CA",
+  "two_year": false
+ },
+ "ucmo": {
+  "school": "University of Central Missouri",
+  "state": "MO",
+  "two_year": false
+ },
+ "uco": {
+  "school": "University of Central Oklahoma",
+  "state": "OK",
+  "two_year": false
+ },
+ "ucsd": {
+  "school": "University of California - San Diego",
+  "state": "CA",
+  "two_year": false
+ },
+ "udmercy": {
+  "school": "University of Detroit Mercy",
+  "state": "MI",
+  "two_year": false
+ },
+ "uhv": {
+  "school": "Texas A&M University-Victoria",
+  "state": "TX",
+  "two_year": false
+ },
+ "uindy": {
+  "school": "University of Indianapolis",
+  "state": "IN",
+  "two_year": false
+ },
+ "uiowa": {
+  "school": "University of Iowa",
+  "state": "IA",
+  "two_year": false
+ },
+ "ulm": {
+  "school": "University of Louisiana at Monroe",
+  "state": "LA",
+  "two_year": false
+ },
+ "umass": {
+  "school": "University of Massachusetts Amherst",
+  "state": "MA",
+  "two_year": false
+ },
+ "umb": {
+  "school": "University of Massachusetts - Boston",
+  "state": "MA",
+  "two_year": false
+ },
+ "umbc": {
+  "school": "University of Maryland, Baltimore County (UMBC)",
+  "state": "MD",
+  "two_year": false
+ },
+ "umes": {
+  "school": "University of Maryland Eastern Shore",
+  "state": "MD",
+  "two_year": false
+ },
+ "umkc": {
+  "school": "University of Missouri \u2013 Kansas City",
+  "state": "MO",
+  "two_year": false
+ },
+ "unco": {
+  "school": "University of Northern Colorado",
+  "state": "CO",
+  "two_year": false
+ },
+ "uncp": {
+  "school": "University of North Carolina at Pembroke Brave ASSIST",
+  "state": "NC",
+  "two_year": false
+ },
+ "und": {
+  "school": "University of North Dakota",
+  "state": "ND",
+  "two_year": false
+ },
+ "unomaha": {
+  "school": "University of Nebraska at Omaha",
+  "state": "NE",
+  "two_year": false
+ },
+ "unthsc": {
+  "school": "University of North Texas Health Science Center",
+  "state": "TX",
+  "two_year": false
+ },
+ "uri": {
+  "school": "University of Rhode Island",
+  "state": "RI",
+  "two_year": false
+ },
+ "usm": {
+  "school": "The University of Southern Mississippi",
+  "state": "MS",
+  "two_year": false
+ },
+ "utah": {
+  "school": "University of Utah",
+  "state": "UT",
+  "two_year": false
+ },
+ "utmb": {
+  "school": "The University of Texas Medical Branch",
+  "state": "TX",
+  "two_year": false
+ },
+ "utsa": {
+  "school": "The University of Texas at San Antonio",
+  "state": "TX",
+  "two_year": false
+ },
+ "uttyler": {
+  "school": "The University of Texas at Tyler",
+  "state": "TX",
+  "two_year": false
+ },
+ "vcsu": {
+  "school": "Valley City State University",
+  "state": "ND",
+  "two_year": false
+ },
+ "vernoncollege": {
+  "school": "Vernon College",
+  "state": "TX",
+  "two_year": true
+ },
+ "vgcc": {
+  "school": "Vance-Granville Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "villanova": {
+  "school": "Villanova University",
+  "state": "PA",
+  "two_year": false
+ },
+ "wallacestate": {
+  "school": "George C Wallace State Community College - Hanceville",
+  "state": "AL",
+  "two_year": true
+ },
+ "waubonsee": {
+  "school": "Waubonsee Community College",
+  "state": "IL",
+  "two_year": true
+ },
+ "wbu": {
+  "school": "Wayland Baptist University",
+  "state": "TX",
+  "two_year": false
+ },
+ "wc": {
+  "school": "Weatherford College",
+  "state": "TX",
+  "two_year": false
+ },
+ "wcsu": {
+  "school": "Western Connecticut State University",
+  "state": "CT",
+  "two_year": false
+ },
+ "western": {
+  "school": "Western Colorado University",
+  "state": "CO",
+  "two_year": false
+ },
+ "westernu": {
+  "school": "Western University of Health Sciences",
+  "state": "CA",
+  "two_year": false
+ },
+ "westmoreland": {
+  "school": "Westmoreland County Community College",
+  "state": "PA",
+  "two_year": true
+ },
+ "wilkescc": {
+  "school": "Wilkes Community College",
+  "state": "NC",
+  "two_year": true
+ },
+ "winona": {
+  "school": "Winona State University",
+  "state": "MN",
+  "two_year": false
+ },
+ "wku": {
+  "school": "Western Kentucky University",
+  "state": "KY",
+  "two_year": false
+ },
+ "wnmu": {
+  "school": "Western New Mexico University",
+  "state": "NM",
+  "two_year": false
+ },
+ "wooster": {
+  "school": "The College of Wooster",
+  "state": "OH",
+  "two_year": false
+ },
+ "worcester": {
+  "school": "Worcester State University",
+  "state": "MA",
+  "two_year": false
+ },
+ "wpunj": {
+  "school": "William Paterson University of New Jersey",
+  "state": "NJ",
+  "two_year": false
+ },
+ "wsc": {
+  "school": "Wayne State College",
+  "state": "NE",
+  "two_year": false
+ },
+ "xavier": {
+  "school": "Xavier University",
+  "state": "OH",
+  "two_year": false
+ }
+}

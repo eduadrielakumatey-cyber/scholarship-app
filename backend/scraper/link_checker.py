@@ -57,6 +57,44 @@ USER_AGENT = (
     "+https://github.com/ -- verifies scholarship links are still live)"
 )
 
+# Retry/back-off and a small per-run cache, shared by the link checker and
+# the discovery gate. Shared scholarship portals (AcademicWorks) answer fast
+# bursts with HTTP 429; waiting and retrying beats marking a live page bad.
+# The cache lets one run's link check, page read and question copy reuse a
+# single fetch of the same page instead of hitting it three times.
+RETRY_STATUSES = (429, 503)
+RETRY_WAITS_SECONDS = (20, 60, 120)
+_CACHE_TTL_SECONDS = 600
+_CACHE_MAX = 64
+_cache: "dict[str, tuple[float, requests.Response]]" = {}
+
+
+def polite_get(url: str, **kwargs) -> requests.Response:
+    """requests.get with a UA, timeout, 429/503 back-off and a short cache
+    of successful responses. Raises requests exceptions like requests.get."""
+    import time as _time
+
+    now = _time.monotonic()
+    hit = _cache.get(url)
+    if hit and now - hit[0] < _CACHE_TTL_SECONDS:
+        return hit[1]
+    kwargs.setdefault("headers", {"User-Agent": USER_AGENT})
+    kwargs.setdefault("timeout", REQUEST_TIMEOUT_SECONDS)
+    kwargs.setdefault("allow_redirects", True)
+    resp = requests.get(url, **kwargs)
+    for wait in RETRY_WAITS_SECONDS:
+        if resp.status_code not in RETRY_STATUSES:
+            break
+        retry_after = resp.headers.get("Retry-After", "")
+        _time.sleep(min(int(retry_after), 300) if retry_after.isdigit() else wait)
+        resp = requests.get(url, **kwargs)
+    if 200 <= resp.status_code < 300:
+        if len(_cache) >= _CACHE_MAX:
+            _cache.pop(next(iter(_cache)))
+        _cache[url] = (_time.monotonic(), resp)
+    return resp
+
+
 # Strong, low-false-positive phrases only -- things a page says about
 # ITSELF being over, not incidental uses of similar words elsewhere on
 # the page (e.g. a nav link reading "past scholars" shouldn't trip this).
@@ -80,7 +118,7 @@ def check_url(url: str) -> tuple[str, str]:
 
     headers = {"User-Agent": USER_AGENT}
     try:
-        response = requests.get(
+        response = polite_get(
             url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS, allow_redirects=True
         )
     except requests.exceptions.SSLError as exc:

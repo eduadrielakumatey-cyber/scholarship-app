@@ -15,17 +15,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { GRADE_LEVELS } from "../constants/gradeLevels.js";
 import { MD_COUNTIES, countyLabel } from "../constants/counties.js";
 
-// Launch states (keep in sync with FOCUS_STATES in backend/config.py).
-const LAUNCH_STATES = [
-  { value: "MD", label: "Maryland" },
-  { value: "VA", label: "Virginia" },
-  { value: "DC", label: "Washington, DC" },
-];
-// "Another state": not open yet, so we explain instead of letting them in
-// with awards they can't win. Set this to the TikTok profile URL to show a
-// follow link on that screen.
-const OTHER_STATE = "OTHER";
-const TIKTOK_URL = "";
+import { US_STATES } from "../constants/states.js";
 import InterestSelector from "../components/InterestSelector.jsx";
 import AccountSettings from "../components/AccountSettings.jsx";
 import LegalFooter from "../components/LegalFooter.jsx";
@@ -206,7 +196,7 @@ export default function ProfileSetup() {
     setForm({
       gpa: user.gpa ?? "",
       grade_level: user.grade_level || "",
-      state: LAUNCH_STATES.some((s) => s.value === user.state) ? user.state : "",
+      state: US_STATES.some((s) => s.value === user.state) ? user.state : "",
       major: user.major || "",
       demographics: user.demographics || [],
       demographics_consent: Boolean(user.demographics_consent),
@@ -256,7 +246,6 @@ export default function ProfileSetup() {
     }
   }
 
-  const outOfState = form.state === OTHER_STATE;
   const reaction = guideReaction(activeField, form, {
     saving,
     error,
@@ -324,38 +313,13 @@ export default function ProfileSetup() {
             <option value="" disabled>
               Choose your state
             </option>
-            {LAUNCH_STATES.map((s) => (
+            {US_STATES.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
               </option>
             ))}
-            <option value={OTHER_STATE}>Another state</option>
           </select>
-          {!outOfState && (
-            <p className="field-help">ScholarMatch is for students in Maryland, Virginia and DC right now.</p>
-          )}
         </div>
-
-        {outOfState && (
-          <div className="not-yet" role="status">
-            <strong>We&apos;re not in your state yet</strong>
-            <p>
-              ScholarMatch started in Maryland, Virginia and DC, where we&apos;ve found 1,300+ local
-              scholarships most students never hear about. We&apos;re adding more states, and we&apos;d
-              rather wait than show you awards you can&apos;t win.
-            </p>
-            {TIKTOK_URL ? (
-              <a className="primary-button not-yet__follow" href={TIKTOK_URL} target="_blank" rel="noreferrer">
-                Follow us on TikTok to hear when your state opens
-              </a>
-            ) : (
-              <p>Check back soon: your state could be next.</p>
-            )}
-          </div>
-        )}
-
-        {!outOfState && (
-        <>
 
         {form.state === "MD" && (
         <div className="field-group" id="county">
@@ -472,8 +436,6 @@ export default function ProfileSetup() {
         <button className="primary-button" type="submit" disabled={saving}>
           {saving ? (slowSave ? "Waking up the server..." : "Saving...") : isStarting ? "Start swiping" : "Save and find matches"}
         </button>
-        </>
-        )}
       </form>
 
       {!isStarting && <AccountSettings />}
