@@ -54,6 +54,7 @@ import argparse
 import difflib
 import json
 import logging
+import hashlib
 import re
 import sys
 import time
@@ -559,7 +560,7 @@ def fetch_page(url: str) -> tuple[str | None, str, str]:
 @dataclass
 class ExistingIndex:
     keys: set = field(default_factory=set)             # (title_key, org_key)
-    title_keys: set = field(default_factory=set)       # title_key alone
+    title_keys: dict = field(default_factory=dict)     # title_key -> {school_key or ""}
     urls: set = field(default_factory=set)             # normalized URLs
     titles_by_org: dict = field(default_factory=dict)  # org_key -> [normalized titles]
     titles_by_site: dict = field(default_factory=dict) # site -> [normalized titles]
@@ -575,9 +576,9 @@ class ExistingIndex:
         # each subdomain counts as its own website.
         return host if domain in MULTI_TENANT_PORTALS else domain
 
-    def add(self, title: str, org: str | None, url: str | None) -> None:
+    def add(self, title: str, org: str | None, url: str | None, school: str | None = None) -> None:
         self.keys.add((_key(title), _key(org)))
-        self.title_keys.add(_key(title))
+        self.title_keys.setdefault(_key(title), set()).add(_key(school))
         norm = _normalize_url(url)
         if norm:
             self.urls.add(norm)
@@ -586,15 +587,19 @@ class ExistingIndex:
         if self._site(url):
             self.titles_by_site.setdefault(self._site(url), []).append(t)
 
-    def duplicate_reason(self, title: str, org: str | None, url: str | None) -> str | None:
+    def duplicate_reason(self, title: str, org: str | None, url: str | None, school: str | None = None) -> str | None:
         if (_key(title), _key(org)) in self.keys:
             return "same title and organization"
         # The same program is often recorded under slightly different
         # organization names ("Ron Brown Scholar Fund" vs "Ron Brown
         # Scholar Program"), so an identical title is a duplicate no
         # matter what the organization field says.
-        if _key(title) in self.title_keys:
-            return "same title (organization named differently)"
+        # Except when both are one college's own award at different colleges:
+        # plenty of colleges each have their own "Stewart Family Scholarship".
+        schools = self.title_keys.get(_key(title))
+        if schools is not None:
+            if not (_key(school) and "" not in schools and _key(school) not in schools):
+                return "same title (organization named differently)"
         norm = _normalize_url(url)
         if norm and norm in self.urls:
             return "same official URL"
@@ -680,7 +685,8 @@ def _build_row(c: dict, batch_source: str, today: date):
         num_awards=c.get("num_awards") or 1,
         source_name=batch_source,
         source_url=c["source_url"].strip(),
-        external_id=f"{today.isoformat()}-{_slug(c['title'])}",
+        # The URL hash keeps two colleges' same-named awards apart.
+        external_id=f"{today.isoformat()}-{_slug(c['title'])[:100]}-{hashlib.sha1(c['source_url'].strip().encode()).hexdigest()[:8]}",
         is_active=True,
         status="active",
         last_verified_at=datetime.utcnow(),
@@ -734,8 +740,8 @@ def run(
     outcomes: list[Outcome] = []
     with app.app_context():
         index = ExistingIndex()
-        for s in Scholarship.query.with_entities(Scholarship.title, Scholarship.organization, Scholarship.source_url):
-            index.add(s.title, s.organization, s.source_url)
+        for s in Scholarship.query.with_entities(Scholarship.title, Scholarship.organization, Scholarship.source_url, Scholarship.school):
+            index.add(s.title, s.organization, s.source_url, s.school)
         # Checking every page can take many minutes, and hosted Postgres
         # (Neon) drops connections that sit idle that long. End the read
         # transaction and drop pooled connections now, so the insert at the
@@ -760,7 +766,7 @@ def run(
             if o.reasons:
                 continue
 
-            o.duplicate = index.duplicate_reason(c["title"], c["organization"], c["source_url"])
+            o.duplicate = index.duplicate_reason(c["title"], c["organization"], c["source_url"], school_for(c))
             if o.duplicate:
                 continue
 
@@ -807,7 +813,7 @@ def run(
             accepted.append(o)
             # Count it as "existing" so a later candidate in this batch
             # describing the same scholarship is caught as a duplicate.
-            index.add(c["title"], c["organization"], c["source_url"])
+            index.add(c["title"], c["organization"], c["source_url"], school_for(c))
 
         inserted_ids: list[int] = []
         db_error = None

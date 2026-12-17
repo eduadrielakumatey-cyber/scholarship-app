@@ -259,6 +259,50 @@ def test_each_school_on_a_shared_portal_is_its_own_site():
     ) is not None
 
 
+def test_same_name_at_two_different_colleges_is_not_a_duplicate():
+    # Real case: Colorado and another state's college each had their own
+    # "Stewart Family Scholarship"; the second was wrongly dropped.
+    index = ExistingIndex()
+    index.add("Stewart Family Scholarship", "Texas Woman's University",
+              "https://twu.academicworks.com/opportunities/1", "Texas Woman's University")
+    assert index.duplicate_reason(
+        "Stewart Family Scholarship", "Western Colorado University",
+        "https://western.academicworks.com/opportunities/5", "Western Colorado University",
+    ) is None
+    # The same college listing it twice is still a duplicate.
+    assert index.duplicate_reason(
+        "Stewart Family Scholarship", "TWU",
+        "https://other.example.org/x", "Texas Woman's University",
+    ) is not None
+
+
+def test_a_national_award_name_still_blocks_a_college_copy():
+    index = ExistingIndex()
+    index.add("Ron Brown Scholar Program", "Ron Brown Scholar Fund", "https://www.ronbrown.org/")
+    assert index.duplicate_reason(
+        "Ron Brown Scholar Program", "Some College", "https://sc.academicworks.com/opportunities/1", "Some College"
+    ) is not None
+    # And a college award's name blocks an any-school copy of it.
+    index.add("Smith Award", "A College", "https://a.academicworks.com/opportunities/1", "A College")
+    assert index.duplicate_reason("Smith Award", "Smith Foundation", "https://smith.org") is not None
+
+
+def test_external_ids_differ_for_same_named_awards():
+    from datetime import date
+
+    from scraper.daily_discovery import _build_row
+
+    base = {
+        "title": "Stewart Family Scholarship", "organization": "A College", "description": "d",
+        "amount": 500, "deadline": "2027-04-01", "grade_levels": ["college_1"], "states": ["CO"],
+        "demographics": [], "majors": [], "interests": [], "award_frequency": "unknown",
+        "essay_required": False, "evidence": "Deadline 04/01/2027",
+    }
+    a = _build_row({**base, "source_url": "https://a.academicworks.com/opportunities/1"}, "s", date(2026, 12, 17))
+    b = _build_row({**base, "source_url": "https://b.academicworks.com/opportunities/1"}, "s", date(2026, 12, 17))
+    assert a.external_id != b.external_id
+
+
 # ---------------------------------------------------------------------------
 # JavaScript-rendered pages
 # ---------------------------------------------------------------------------
