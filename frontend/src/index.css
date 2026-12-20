@@ -5164,6 +5164,62 @@ body.rich-focus-open {
 .school-option__count::before { content: "("; }
 .school-option__count::after { content: ")"; }
 
+/* College search: type to find, picked ones become chips. */
+.school-search { display: grid; gap: 8px; }
+.school-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.school-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.school-chip button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.school-chip button:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.school-search__box { position: relative; }
+.school-search__input { width: 100%; }
+.school-results {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+.school-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.school-result.is-active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.school-result__count { flex: none; font-size: 0.8rem; opacity: 0.65; }
+.school-results__empty { padding: 10px; font-size: 0.88rem; opacity: 0.75; }
+
 /* "Draft with AI" (free): interview -> prompt -> the student's own AI chat. */
 .draft-ai-open {
   display: inline-flex;

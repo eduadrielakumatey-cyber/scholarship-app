@@ -71,6 +71,120 @@ function guideReaction(field, form, { saving, error, isNewProfile }) {
   }
 }
 
+const MAX_SCHOOL_RESULTS = 8;
+
+// Every word typed must start a word of the name: "u of mary" finds
+// "University of Maryland", "umbc" finds "... (UMBC)".
+function schoolMatches(name, query) {
+  const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  return query
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .every((q) => words.some((w) => w.startsWith(q)));
+}
+
+// Search box with suggestions; picked colleges show as removable chips.
+function SchoolSearch({ schools, selected, onAdd, onRemove }) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const counts = Object.fromEntries(schools.map((s) => [s.name, s.count]));
+  const results = query.trim()
+    ? schools.filter((s) => !selected.includes(s.name) && schoolMatches(s.name, query)).slice(0, MAX_SCHOOL_RESULTS)
+    : [];
+  const pick = (name) => {
+    onAdd(name);
+    setQuery("");
+    setActive(0);
+  };
+  const onKeyDown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => Math.min(i + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      if (results[active]) {
+        e.preventDefault();
+        pick(results[active].name);
+      }
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    } else if (e.key === "Backspace" && !query && selected.length) {
+      onRemove(selected[selected.length - 1]);
+    }
+  };
+  const showList = open && query.trim();
+
+  return (
+    <div className="school-search">
+      {selected.length > 0 && (
+        <ul className="school-chips" aria-label="Your colleges">
+          {selected.map((name) => (
+            <li key={name} className="school-chip">
+              <span>
+                {name}
+                {counts[name] != null && <span className="school-option__count">{counts[name]}</span>}
+              </span>
+              <button type="button" aria-label={`Remove ${name}`} onClick={() => onRemove(name)}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="school-search__box">
+        <input
+          type="search"
+          className="school-search__input"
+          placeholder={selected.length ? "Add another college" : "Search for your college"}
+          value={query}
+          role="combobox"
+          aria-expanded={Boolean(showList)}
+          aria-controls="school-results"
+          aria-autocomplete="list"
+          aria-activedescendant={showList && results[active] ? `school-opt-${active}` : undefined}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onKeyDown={onKeyDown}
+        />
+        {showList && (
+          <ul className="school-results" id="school-results" role="listbox">
+            {results.length === 0 && (
+              <li className="school-results__empty">
+                No scholarships for that college yet. Pick &quot;not sure yet&quot; below to see awards open to every college.
+              </li>
+            )}
+            {results.map((s, i) => (
+              <li
+                key={s.name}
+                id={`school-opt-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className={`school-result${i === active ? " is-active" : ""}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(s.name)}
+              >
+                <span>{s.name}</span>
+                <span className="school-result__count">{s.count} scholarships</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Colleges the student attends or might attend. null = "not sure yet"
 // (show every college's awards); a list (even empty) hides awards that
 // only other colleges' students can get; undefined = not answered yet,
@@ -116,18 +230,18 @@ function SchoolPicker({ value, onChange }) {
               </button>
             </p>
           )}
-          {options?.schools.map((s) => (
-            <label key={s.name} className="consent-check school-option">
-              <input type="checkbox" checked={value.includes(s.name)} onChange={() => toggle(s.name)} />
-              <span>
-                {s.name} <span className="school-option__count">{s.count}</span>
-              </span>
-            </label>
-          ))}
+          {options && (
+            <SchoolSearch
+              schools={options.schools}
+              selected={value}
+              onAdd={(name) => onChange([...value, name])}
+              onRemove={toggle}
+            />
+          )}
           {options && (
             <p className="field-help">
               {value.length === 0
-                ? `None checked: you'll only see the ${options.any_school_count} scholarships open to students at any college.`
+                ? `None picked: you'll only see the ${options.any_school_count} scholarships open to students at any college.`
                 : `Scholarships open to students at any college (${options.any_school_count}) always show.`}
             </p>
           )}
