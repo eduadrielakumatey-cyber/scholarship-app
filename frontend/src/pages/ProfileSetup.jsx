@@ -9,7 +9,7 @@
 // two required consent boxes, and submitting creates a profile tied to this
 // device -- no email, no password -- then saves the answers in one go.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { GRADE_LEVELS } from "../constants/gradeLevels.js";
@@ -21,6 +21,7 @@ import AccountSettings from "../components/AccountSettings.jsx";
 import LegalFooter from "../components/LegalFooter.jsx";
 import Guide from "../components/guide/Guide.jsx";
 import { getSchools } from "../api/client.js";
+import { loadAllColleges, mergeColleges, searchColleges } from "../lib/colleges.js";
 
 const DEMOGRAPHIC_OPTIONS = [
   "first-generation", "female", "male", "veteran", "rural", "lgbtq+",
@@ -71,28 +72,12 @@ function guideReaction(field, form, { saving, error, isNewProfile }) {
   }
 }
 
-const MAX_SCHOOL_RESULTS = 8;
-
-// Every word typed must start a word of the name: "u of mary" finds
-// "University of Maryland", "umbc" finds "... (UMBC)".
-function schoolMatches(name, query) {
-  const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  return query
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .every((q) => words.some((w) => w.startsWith(q)));
-}
-
 // Search box with suggestions; picked colleges show as removable chips.
-function SchoolSearch({ schools, selected, onAdd, onRemove }) {
+function SchoolSearch({ colleges, selected, onAdd, onRemove }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const counts = Object.fromEntries(schools.map((s) => [s.name, s.count]));
-  const results = query.trim()
-    ? schools.filter((s) => !selected.includes(s.name) && schoolMatches(s.name, query)).slice(0, MAX_SCHOOL_RESULTS)
-    : [];
+  const results = searchColleges(colleges, query, selected);
   const pick = (name) => {
     onAdd(name);
     setQuery("");
@@ -118,6 +103,7 @@ function SchoolSearch({ schools, selected, onAdd, onRemove }) {
     }
   };
   const showList = open && query.trim();
+  const counts = Object.fromEntries(colleges.map((c) => [c.name, c.count]));
 
   return (
     <div className="school-search">
@@ -127,7 +113,7 @@ function SchoolSearch({ schools, selected, onAdd, onRemove }) {
             <li key={name} className="school-chip">
               <span>
                 {name}
-                {counts[name] != null && <span className="school-option__count">{counts[name]}</span>}
+                {counts[name] > 0 && <span className="school-option__count">{counts[name]}</span>}
               </span>
               <button type="button" aria-label={`Remove ${name}`} onClick={() => onRemove(name)}>
                 ×
@@ -160,7 +146,7 @@ function SchoolSearch({ schools, selected, onAdd, onRemove }) {
           <ul className="school-results" id="school-results" role="listbox">
             {results.length === 0 && (
               <li className="school-results__empty">
-                No scholarships for that college yet. Pick &quot;not sure yet&quot; below to see awards open to every college.
+                No college by that name. Try fewer words, like &quot;arizona state&quot; or &quot;asu&quot;.
               </li>
             )}
             {results.map((s, i) => (
@@ -174,13 +160,39 @@ function SchoolSearch({ schools, selected, onAdd, onRemove }) {
                 onMouseEnter={() => setActive(i)}
                 onClick={() => pick(s.name)}
               >
-                <span>{s.name}</span>
-                <span className="school-result__count">{s.count} scholarships</span>
+                <span>
+                  {s.name}
+                  {s.state && <span className="school-result__state">{s.state}</span>}
+                </span>
+                <span className="school-result__count">
+                  {s.count > 0 ? `${s.count} scholarships` : "no college-only awards yet"}
+                </span>
               </li>
             ))}
           </ul>
         )}
       </div>
+    </div>
+  );
+}
+
+// Picked colleges with no awards of their own here: keep the student going
+// instead of leaving them at a dead end.
+function UnlistedNote({ names, anySchoolCount }) {
+  if (!names.length) return null;
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return (
+    <div className="school-unlisted" role="note">
+      <p>
+        <strong>We don&apos;t have {list}&apos;s own scholarships yet.</strong> Many colleges, especially
+        big universities, keep theirs behind a student login. You&apos;ll still see the{" "}
+        {anySchoolCount} scholarships open to students at any college, plus awards for students in
+        your state.
+      </p>
+      <p>
+        Found a scholarship in your college&apos;s portal? Paste its essay prompt on the{" "}
+        <strong>Essays</strong> page and AI will draft it with you, free.
+      </p>
     </div>
   );
 }
@@ -191,6 +203,7 @@ function SchoolSearch({ schools, selected, onAdd, onRemove }) {
 // which the required radios block on submit.
 function SchoolPicker({ value, onChange }) {
   const [options, setOptions] = useState(null);
+  const [all, setAll] = useState([]);
   const [loadError, setLoadError] = useState(null);
   const load = () => {
     setLoadError(null);
@@ -200,15 +213,21 @@ function SchoolPicker({ value, onChange }) {
       .catch((err) => setLoadError(err.message));
   };
   useEffect(load, []);
+  useEffect(() => {
+    loadAllColleges().then(setAll);
+  }, []);
+  const colleges = useMemo(() => (options ? mergeColleges(options.schools, all) : []), [options, all]);
   const picking = Array.isArray(value);
   const toggle = (name) =>
     onChange(value.includes(name) ? value.filter((s) => s !== name) : [...value, name]);
+  const counts = Object.fromEntries(colleges.map((c) => [c.name, c.count]));
+  const unlisted = picking ? value.filter((n) => !(counts[n] > 0)) : [];
 
   return (
     <fieldset className="field-group field-group--fieldset school-picker" data-guide="schools" id="college">
       <legend>Pick your college</legend>
       <p className="school-picker__why">
-        Most scholarships here are only for students at one college. Pick the colleges you go to
+        Many scholarships here are only for students at one college. Pick the colleges you go to
         or are thinking about, so you only see scholarships you can actually get.
       </p>
       <label className="consent-check">
@@ -232,17 +251,16 @@ function SchoolPicker({ value, onChange }) {
           )}
           {options && (
             <SchoolSearch
-              schools={options.schools}
+              colleges={colleges}
               selected={value}
               onAdd={(name) => onChange([...value, name])}
               onRemove={toggle}
             />
           )}
-          {options && (
+          {options && <UnlistedNote names={unlisted} anySchoolCount={options.any_school_count} />}
+          {options && value.length === 0 && (
             <p className="field-help">
-              {value.length === 0
-                ? `None picked: you'll only see the ${options.any_school_count} scholarships open to students at any college.`
-                : `Scholarships open to students at any college (${options.any_school_count}) always show.`}
+              None picked: you&apos;ll only see the {options.any_school_count} scholarships open to students at any college.
             </p>
           )}
         </div>

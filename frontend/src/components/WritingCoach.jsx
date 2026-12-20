@@ -4,7 +4,7 @@
 //  - Writing checks: free, instant, private (run in the browser).
 //  - AI feedback: Claude reads the essay and the question and explains
 //    what works and what to fix, quoting the student's own sentences. It
-//    never rewrites the essay. Limited per day; hidden when it's off.
+//    never rewrites the essay. Unlimited (fair-use cap); hidden when it's off.
 
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Lightbulb, Sparkles } from "lucide-react";
@@ -70,7 +70,7 @@ export default function WritingCoach({ html, question, wordLimit, scholarshipId 
             title={words < 40 ? "Write at least 40 words first" : ""}>
             <Sparkles size={15} aria-hidden="true" />{" "}
             {busy ? "Reading your essay..." : feedback ? "Get new feedback" : "Get AI feedback"}
-            <span className="coach-left">{left} left today</span>
+            {!status.unlimited && <span className="coach-left">{left} left today</span>}
           </button>
         )}
       </div>

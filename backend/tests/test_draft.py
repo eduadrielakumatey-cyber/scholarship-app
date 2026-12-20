@@ -95,3 +95,19 @@ def test_cut_off_draft_is_trimmed_to_last_sentence(monkeypatch):
 
 def test_trim_keeps_complete_text_whole():
     assert draft.trim_to_sentence("One. Two.").startswith("One. Two.\n\n")
+
+
+def test_ai_limits_default_to_unlimited_with_a_fair_use_cap():
+    from flask import Flask
+
+    from app.routes import coach as routes
+    from config import BaseConfig
+
+    app = Flask(__name__)
+    app.config.from_object(BaseConfig)
+    app.config.update(COACH_DAILY_LIMIT=0, DRAFT_DAILY_LIMIT=0, AI_FAIR_USE_CAP=100)
+    with app.app_context():
+        assert routes._unlimited() and routes._unlimited("draft")
+        assert routes._limit() == 100 and routes._limit("draft") == 100
+        app.config["DRAFT_DAILY_LIMIT"] = 3  # an operator can still set a real limit
+        assert not routes._unlimited("draft") and routes._limit("draft") == 3

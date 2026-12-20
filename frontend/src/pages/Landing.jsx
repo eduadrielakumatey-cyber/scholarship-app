@@ -513,7 +513,7 @@ function EssayDemo() {
 const FAQ = [
   {
     q: "Is ScholarMatch free?",
-    a: "Yes, and there's no sign-up: no email or password. Your deck, deadline tracking and the AI essay writer are free (in-app AI drafts have a small daily limit, and you can always use the free AI chat option instead).",
+    a: "Yes, and there's no sign-up: no email or password. Your deck, deadline tracking, AI drafts and AI feedback are all free, with no daily limit.",
   },
   {
     q: "Can I apply through the app?",
@@ -521,7 +521,7 @@ const FAQ = [
   },
   {
     q: "How does the AI essay writer work?",
-    a: "Open any scholarship that needs an essay and tap Draft with AI. Answer a few questions about yourself in your own words (rough notes are fine). The AI turns them into a first draft written for that scholarship's exact prompt and word limit, using only what you told it. Then Get feedback points out what to strengthen as you rewrite it.",
+    a: "Open any scholarship that needs an essay and tap Draft with AI, or go to Essays and paste the prompt from any scholarship, even one that isn't in ScholarMatch. Answer a few questions about yourself in your own words (rough notes are fine). The AI turns them into a first draft written for that scholarship's exact prompt and word limit, using only what you told it. Then Get feedback points out what to strengthen as you rewrite it.",
   },
   {
     q: "Is it okay to use AI on a scholarship essay?",

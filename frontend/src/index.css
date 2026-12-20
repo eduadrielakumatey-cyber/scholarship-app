@@ -5260,7 +5260,9 @@ body.rich-focus-open {
   font-weight: 600;
   margin-bottom: 4px;
 }
-.draft-ai__field textarea {
+.draft-ai__field--short input { max-width: 140px; }
+.draft-ai__field textarea,
+.draft-ai__field--short input {
   width: 100%;
   box-sizing: border-box;
   padding: 8px 10px;
@@ -5541,3 +5543,22 @@ body.rich-focus-open {
     gap: 24px;
   }
 }
+
+/* College search: state tag and the "not listed yet" note. */
+.school-result__state {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.55;
+}
+.school-unlisted {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.school-unlisted p { margin: 0; }
+.school-unlisted p + p { margin-top: 6px; }

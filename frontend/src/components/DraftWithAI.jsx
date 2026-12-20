@@ -2,8 +2,8 @@
 //
 // "Draft with AI" under an essay box. The student answers a few questions
 // about themselves, then either:
-//  - "Write my draft here": Claude Haiku writes it in the app (a couple a
-//    day, only when the AI key is set on the server), or
+//  - "Write my draft here": Claude Haiku writes it in the app (unlimited,
+//    with a fair-use cap; only when the AI key is set on the server), or
 //  - a free chat button: we copy a prompt built from their answers and the
 //    scholarship's exact question and open their own AI chat (costs us nothing).
 // Answers are kept on this device so the student can tweak them and try again.
@@ -32,9 +32,12 @@ function load(key) {
   }
 }
 
-export default function DraftWithAI({ scholarshipId, questionKey, question, askPrompt, wordLimit, scholarship, current, onUseDraft }) {
+// library: the Essays page's "any scholarship" writer. The student pastes
+// the prompt (and word limit) from any application, even one that isn't in
+// ScholarMatch, and the panel starts open.
+export default function DraftWithAI({ scholarshipId, questionKey, question, askPrompt, wordLimit, scholarship, current, onUseDraft, library = false, onPromptChange }) {
   const key = storeKey(scholarshipId, questionKey);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(library);
   const [answers, setAnswers] = useState(() => load(key));
   const [copied, setCopied] = useState(null);
   const [error, setError] = useState(null);
@@ -55,7 +58,8 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
     setBusy(true);
     try {
       const res = await api.coachDraft({
-        answers: sentAnswers, question: prompt, word_limit: wordLimit || undefined, scholarship_id: scholarshipId,
+        answers: sentAnswers, question: prompt, word_limit: wordLimit || undefined,
+        scholarship_id: typeof scholarshipId === "number" ? scholarshipId : undefined,
       });
       setDraft(res.draft);
       statusCache = { ...statusCache, draft_remaining_today: res.remaining_today };
@@ -83,11 +87,19 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
     }
   }
 
-  const prompt = askPrompt ? (answers.prompt || "").trim() : question;
+  const pasted = askPrompt || library;
+  const prompt = pasted ? (answers.prompt || "").trim() : question;
+  if (library) {
+    const n = parseInt(answers.word_limit, 10);
+    wordLimit = n >= 10 && n <= 5000 ? n : undefined;
+  }
+  useEffect(() => {
+    onPromptChange?.(prompt, wordLimit);
+  }, [prompt, wordLimit, onPromptChange]);
   // Questions that fit this prompt (re-picked live when the student pastes one).
   const fields = draftFieldsFor(prompt);
   const filled = fields.filter((f) => (answers[f.key] || "").trim());
-  const ready = (answers[fields[0].key] || "").trim().length >= 15 && (!askPrompt || prompt.length >= 10);
+  const ready = (answers[fields[0].key] || "").trim().length >= 15 && (!pasted || prompt.length >= 10);
   const sentAnswers = filled.map((f) => ({ label: f.label, answer: answers[f.key].trim() }));
 
   async function go(chat) {
@@ -103,7 +115,7 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
     window.open(chat.url, "_blank", "noopener");
   }
 
-  if (!isEssayQuestion(question, askPrompt)) return null; // form items: nothing to draft
+  if (!isEssayQuestion(question, pasted)) return null; // form items: nothing to draft
 
   if (!open) {
     return (
@@ -119,19 +131,30 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
         <strong>
           <Wand2 size={16} aria-hidden="true" /> Draft with AI
         </strong>
-        <button type="button" className="text-link-button" onClick={() => setOpen(false)}>
-          Close
-        </button>
+        {!library && (
+          <button type="button" className="text-link-button" onClick={() => setOpen(false)}>
+            Close
+          </button>
+        )}
       </div>
       <p className="draft-ai__why">
-        Answer in your own words, even rough notes. AI turns them into a first draft built from your
-        story only.
+        {library
+          ? "Works for any scholarship, even one that isn't in ScholarMatch: your college's portal, a local club, anywhere. Paste its essay prompt, answer a few questions in your own words, and AI turns them into a first draft built from your story only."
+          : "Answer in your own words, even rough notes. AI turns them into a first draft built from your story only."}
       </p>
 
-      {askPrompt && (
+      {pasted && (
         <label className="draft-ai__field">
-          <span>Their essay prompt (copy it from the official application)</span>
-          <textarea rows={2} value={answers.prompt || ""} onChange={(e) => set("prompt", e.target.value)} />
+          <span>{library ? "The scholarship's essay prompt (paste it from the application) *" : "Their essay prompt (copy it from the official application)"}</span>
+          <textarea rows={library ? 3 : 2} value={answers.prompt || ""} onChange={(e) => set("prompt", e.target.value)}
+            placeholder={library ? "e.g. Describe a challenge you have overcome and how it shaped your goals. (500 words max)" : undefined} />
+        </label>
+      )}
+      {library && (
+        <label className="draft-ai__field draft-ai__field--short">
+          <span>Word limit (if it has one)</span>
+          <input type="number" min={10} max={5000} inputMode="numeric" value={answers.word_limit || ""}
+            onChange={(e) => set("word_limit", e.target.value)} placeholder="e.g. 500" />
         </label>
       )}
       {fields.map((f) => (
@@ -150,7 +173,7 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
           <button type="button" className="primary-button draft-ai__chat" disabled={!ready || busy || (status.draft_remaining_today ?? 0) <= 0}
             onClick={writeHere}>
             <Sparkles size={15} aria-hidden="true" /> {busy ? "Writing your draft..." : draft ? "Write a new draft" : "Write my draft here"}
-            <span className="coach-left">{status.draft_remaining_today ?? 0} left today</span>
+            {!status.draft_unlimited && <span className="coach-left">{status.draft_remaining_today ?? 0} left today</span>}
           </button>
           <span className="draft-ai__or">or use a free AI chat:</span>
         </div>
@@ -164,8 +187,8 @@ export default function DraftWithAI({ scholarshipId, questionKey, question, askP
       </div>
       {!ready && (
         <p className="field-help">
-          {askPrompt && prompt.length < 10
-            ? "Paste their essay prompt first."
+          {pasted && prompt.length < 10
+            ? "Paste the essay prompt first."
             : `Answer "${fields[0].label}" first (a sentence or two).`}
         </p>
       )}

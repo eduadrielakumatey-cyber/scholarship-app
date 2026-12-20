@@ -3,8 +3,8 @@ app/routes/coach.py
 ----------------------
 AI essay feedback (see app/services/coach.py).
 
-  GET  /api/coach/status    -> {enabled, remaining_today, daily_limit,
-                                draft_remaining_today, draft_daily_limit}
+  GET  /api/coach/status    -> {enabled, remaining_today, daily_limit, unlimited,
+                                draft_remaining_today, draft_daily_limit, draft_unlimited}
   POST /api/coach/feedback  -> {text, question?, word_limit?, scholarship_id?}
                                => {feedback, remaining_today}
   POST /api/coach/draft     -> {answers, question?, word_limit?, scholarship_id?}
@@ -27,8 +27,17 @@ coach_bp = Blueprint("coach", __name__, url_prefix="/api/coach")
 LIMITS = {"feedback": "COACH_DAILY_LIMIT", "draft": "DRAFT_DAILY_LIMIT"}
 
 
+def _limit(kind="feedback") -> int:
+    """The per-24-hours limit; 0 in config = unlimited (the fair-use cap)."""
+    return current_app.config[LIMITS[kind]] or current_app.config.get("AI_FAIR_USE_CAP", 100)
+
+
+def _unlimited(kind="feedback") -> bool:
+    return not current_app.config[LIMITS[kind]]
+
+
 def _remaining(user_id, kind="feedback") -> int:
-    limit = current_app.config[LIMITS[kind]]
+    limit = _limit(kind)
     since = datetime.utcnow() - timedelta(days=1)
     used = CoachUse.query.filter(
         CoachUse.user_id == user_id, CoachUse.kind == kind, CoachUse.created_at >= since
@@ -73,9 +82,11 @@ def status():
     return jsonify({
         "enabled": _enabled(),
         "remaining_today": _remaining(user.id) if _enabled() else 0,
-        "daily_limit": current_app.config["COACH_DAILY_LIMIT"],
+        "daily_limit": _limit(),
+        "unlimited": _unlimited(),
         "draft_remaining_today": _remaining(user.id, "draft") if _enabled() else 0,
-        "draft_daily_limit": current_app.config["DRAFT_DAILY_LIMIT"],
+        "draft_daily_limit": _limit("draft"),
+        "draft_unlimited": _unlimited("draft"),
     })
 
 
@@ -86,7 +97,9 @@ def feedback():
     if not _enabled():
         return jsonify({"error": "AI feedback isn't turned on yet."}), 503
     if _remaining(user.id) <= 0:
-        return jsonify({"error": "You've used today's AI feedback. It resets 24 hours after your first request."}), 429
+        msg = ("You've asked for a lot of feedback today. Take a break and try again tomorrow."
+               if _unlimited() else "You've used today's AI feedback. It resets 24 hours after your first request.")
+        return jsonify({"error": msg}), 429
 
     data = request.get_json(silent=True) or {}
     text = str(data.get("text") or "")
@@ -108,7 +121,9 @@ def draft():
     if not _enabled():
         return jsonify({"error": "The in-app draft writer isn't turned on yet. Use a free chat button."}), 503
     if _remaining(user.id, "draft") <= 0:
-        return jsonify({"error": "You've used today's in-app drafts. Use a free chat button, or try again tomorrow."}), 429
+        msg = ("You've written a lot of drafts today. Use a free chat button, or try again tomorrow."
+               if _unlimited("draft") else "You've used today's in-app drafts. Use a free chat button, or try again tomorrow.")
+        return jsonify({"error": msg}), 429
 
     data = request.get_json(silent=True) or {}
     question = str(data.get("question") or "")[:2000] or None

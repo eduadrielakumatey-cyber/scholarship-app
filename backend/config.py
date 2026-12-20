@@ -44,15 +44,17 @@ class BaseConfig:
     FOCUS_STATES = [s.strip().upper() for s in os.environ.get("FOCUS_STATES", "").split(",") if s.strip()]
 
     # Essay Coach (AI feedback). Off unless an Anthropic API key is set.
-    # COACH_MODEL defaults to Claude Haiku 5.5 (the cheapest); COACH_DAILY_LIMIT
-    # caps requests per student per 24 hours, which caps cost.
+    # COACH_MODEL defaults to Claude Haiku 5.5 (the cheapest). COACH_DAILY_LIMIT
+    # and DRAFT_DAILY_LIMIT are per student per 24 hours; 0 (the default)
+    # means unlimited for students, with AI_FAIR_USE_CAP as a quiet ceiling
+    # so one runaway script can't run up the bill.
     ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY") or None
     COACH_MODEL = os.environ.get("COACH_MODEL", "claude-haiku-5-5")
-    COACH_DAILY_LIMIT = int(os.environ.get("COACH_DAILY_LIMIT", "5"))
-    # "Write my draft here" (AI first drafts). Same API key; its own model and
-    # a smaller daily cap, since drafts are the longer outputs.
+    COACH_DAILY_LIMIT = int(os.environ.get("COACH_DAILY_LIMIT", "0"))
+    # "Write my draft here" (AI first drafts). Same API key, its own model.
     DRAFT_MODEL = os.environ.get("DRAFT_MODEL", "claude-haiku-5-5")
-    DRAFT_DAILY_LIMIT = int(os.environ.get("DRAFT_DAILY_LIMIT", "2"))
+    DRAFT_DAILY_LIMIT = int(os.environ.get("DRAFT_DAILY_LIMIT", "0"))
+    AI_FAIR_USE_CAP = int(os.environ.get("AI_FAIR_USE_CAP", "100"))
 
     # Unlocks /admin (approving sponsor-posted scholarships). Unset = admin off.
     ADMIN_KEY = os.environ.get("ADMIN_KEY") or None

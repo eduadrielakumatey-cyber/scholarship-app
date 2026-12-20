@@ -14,7 +14,7 @@ from flask import current_app, Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.extensions import db
-from app.models import Scholarship, User
+from app.models import User
 from app.utils.validators import is_valid_county, is_valid_grade_level, is_valid_state, normalize_interests
 
 profile_bp = Blueprint("profile", __name__, url_prefix="/api/profile")
@@ -25,6 +25,8 @@ profile_bp = Blueprint("profile", __name__, url_prefix="/api/profile")
 #
 # full_name is deliberately not here: the matcher never uses it, so we
 # don't collect it (data minimization).
+MAX_SCHOOLS = 12
+
 ALLOWED_FIELDS = {
     "gpa",
     "grade_level",
@@ -68,14 +70,16 @@ def update_profile():
 
     # Colleges the student attends or is considering: null = "not sure yet"
     # (nothing hidden), otherwise a list of names from the school picker.
+    # The picker lists every US college, including ones with no awards here
+    # yet (picking one just means only any-college awards show), so any
+    # reasonable name is accepted.
     if "schools" in data and data["schools"] is not None:
         picked = data["schools"]
         if not isinstance(picked, list) or not all(isinstance(s, str) for s in picked):
             return jsonify({"error": "schools must be a list of college names"}), 400
-        known = {s for (s,) in db.session.query(Scholarship.school).filter(Scholarship.school.isnot(None)).distinct()}
-        unknown = [s for s in picked if s not in known]
-        if unknown:
-            return jsonify({"error": f"unknown school: {unknown[0]}"}), 400
+        picked = [" ".join(s.split()) for s in picked]
+        if len(picked) > MAX_SCHOOLS or any(not s or len(s) > 160 for s in picked):
+            return jsonify({"error": f"pick up to {MAX_SCHOOLS} colleges"}), 400
         data["schools"] = sorted(set(picked))
 
     # Demographics are sensitive, so they're only stored with an explicit

@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, Plus, Trash2 } from "lucide-react";
 import * as api from "../api/client.js";
+import DraftWithAI from "./DraftWithAI.jsx";
 import RichEditor from "./RichEditor.jsx";
 import WritingCoach from "./WritingCoach.jsx";
 import { copyRich, countWords, htmlToText } from "../lib/text.js";
@@ -19,7 +20,13 @@ export function wordCount(text) {
   return countWords(htmlToText(text));
 }
 
-export default function EssayEditor({ prompt, onTextChange, allowDelete = false, autoFocus = false }) {
+// anyPrompt (the Essays page): a "Draft with AI" panel where the student
+// pastes the prompt from any scholarship, in ScholarMatch or not. Its answers
+// are kept on this device per essay.
+export default function EssayEditor({ prompt, onTextChange, allowDelete = false, autoFocus = false, anyPrompt = false }) {
+  const [sessionNo, setSessionNo] = useState(0);
+  const [pasted, setPasted] = useState({ prompt: "", wordLimit: undefined });
+  const onPromptChange = useCallback((p, wordLimit) => setPasted({ prompt: p, wordLimit }), []);
   const [essays, setEssays] = useState([]);
   const [currentId, setCurrentId] = useState(null);
   const [title, setTitle] = useState("");
@@ -50,6 +57,7 @@ export default function EssayEditor({ prompt, onTextChange, allowDelete = false,
     (essay) => {
       flush();
       session.current += 1;
+      setSessionNo(session.current);
       sessionIds.current.set(session.current, essay?.id ?? null);
       setCurrentId(essay?.id ?? null);
       setTitle(essay?.title ?? "");
@@ -84,6 +92,16 @@ export default function EssayEditor({ prompt, onTextChange, allowDelete = false,
       } else {
         saved = await api.createEssay(fields);
         sessionIds.current.set(sid, saved.id);
+        // Keep the AI-draft answers typed before the essay had an id.
+        try {
+          const draftAnswers = localStorage.getItem("sm-draft-library-new");
+          if (draftAnswers) {
+            localStorage.setItem(`sm-draft-library-${saved.id}`, draftAnswers);
+            localStorage.removeItem("sm-draft-library-new");
+          }
+        } catch {
+          // storage blocked: the answers just won't carry over
+        }
         if (sid === session.current) setCurrentId(saved.id);
       }
       setEssays((list) => [saved, ...list.filter((e) => e.id !== saved.id)]);
@@ -183,6 +201,23 @@ export default function EssayEditor({ prompt, onTextChange, allowDelete = false,
         />
       </div>
 
+      {anyPrompt && (
+        <DraftWithAI
+          key={sessionNo}
+          library
+          scholarshipId="library"
+          questionKey={currentId ?? "new"}
+          current={body}
+          onPromptChange={onPromptChange}
+          onUseDraft={(html) => {
+            setBody(html);
+            const name = title.trim() || pasted.prompt.split(/\s+/).slice(0, 6).join(" ");
+            if (!title.trim()) setTitle(name);
+            scheduleSave(name, html);
+          }}
+        />
+      )}
+
       <RichEditor
         value={body}
         label="Your essay"
@@ -204,7 +239,11 @@ export default function EssayEditor({ prompt, onTextChange, allowDelete = false,
         </button>
       </div>
 
-      <WritingCoach html={body} question={prompt} />
+      <WritingCoach
+        html={body}
+        question={prompt || (anyPrompt ? pasted.prompt || undefined : undefined)}
+        wordLimit={anyPrompt ? pasted.wordLimit : undefined}
+      />
 
       {error && (
         <p className="error-text" role="alert">

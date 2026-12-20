@@ -9,7 +9,7 @@ but is missing becomes a [bracketed note] for them to fill in. Students are
 told to rewrite it in their own voice. Only their answers, the question and
 the scholarship's name are sent -- never their name or profile.
 
-Cost is capped by DRAFT_DAILY_LIMIT per student and a short max_tokens.
+Cost is capped per student by DRAFT_DAILY_LIMIT (or AI_FAIR_USE_CAP when that is 0).
 """
 
 import logging
