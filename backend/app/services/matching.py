@@ -71,6 +71,49 @@ def _active_not_expired_query(today: date):
     return query
 
 
+def _cheap_eligibility(user):
+    """The state and college rules of scoring.is_eligible as SQL, so the
+    database skips the thousands of listings for other states' students and
+    other colleges' students instead of sending them all to be scored here.
+    Returns (state_ok, school_ok); either may be None (no rule applies).
+    The full is_eligible check still runs on what's left."""
+    state_ok = school_ok = None
+    if user.state:
+        state_ok = db.or_(
+            db.func.coalesce(db.func.cardinality(Scholarship.states), 0) == 0,
+            Scholarship.states.any(user.state.upper()),
+        )
+    if user.schools is not None:
+        school_ok = db.or_(Scholarship.school.is_(None), Scholarship.school.in_(list(user.schools)))
+    return state_ok, school_ok
+
+
+def _prefiltered(query, user):
+    state_ok, school_ok = _cheap_eligibility(user)
+    for cond in (state_ok, school_ok):
+        if cond is not None:
+            query = query.filter(cond)
+    return query
+
+
+def _prefilter_hidden(query, user) -> dict:
+    """How many listings the SQL prefilter hid, by reason category (a
+    listing failing both rules counts in both, like the per-row summary),
+    plus the total hidden."""
+    state_ok, school_ok = _cheap_eligibility(user)
+    conds = {
+        "Only for students in other states": state_ok,
+        "Only for students at other colleges": school_ok,
+    }
+    conds = {k: v for k, v in conds.items() if v is not None}
+    if not conds:
+        return {"total": 0, "reasons": {}}
+    cols = [db.func.count().filter(~c) for c in conds.values()]
+    cols.append(db.func.count().filter(~db.and_(*conds.values())))
+    row = query.with_entities(*cols).one()
+    return {"total": row[-1], "reasons": {k: n for k, n in zip(conds, row[:-1]) if n}}
+
+
 def school_options(today: date | None = None) -> dict:
     """The colleges with awards only their own students can get, with how
     many open listings each has, plus how many listings are open to any
@@ -129,7 +172,10 @@ def _build_reference(user, today: date | None = None):
     and single/saved scoring paths below.
     """
     today = today or date.today()
-    candidates = _active_not_expired_query(today).all()
+    # Only eligible listings feed the pool, so skipping the ones the SQL
+    # rules already rule out changes nothing; a listing outside the pool
+    # (e.g. a saved one) is scored on its own by the callers.
+    candidates = _prefiltered(_active_not_expired_query(today), user).all()
     affinities = preferences.get_tag_affinities(user)
 
     bases_by_id = {}
@@ -266,13 +312,13 @@ def get_swipe_deck_with_summary(user, limit: int = 25) -> tuple[list[dict], dict
     filter hid and why, so a short deck reads as "we filtered for you"
     rather than "there's nothing here".
     """
-    cards, hidden = _deck(user, limit)
-    counts: dict[str, int] = {}
+    cards, hidden, pre = _deck(user, limit)
+    counts: dict[str, int] = dict(pre["reasons"])
     for reasons in hidden:
         for category in {_reason_category(r) for r in reasons}:
             counts[category] = counts.get(category, 0) + 1
     summary = {
-        "hidden_count": len(hidden),
+        "hidden_count": len(hidden) + pre["total"],
         "reasons": [
             {"label": label, "count": n}
             for label, n in sorted(counts.items(), key=lambda kv: -kv[1])
@@ -281,7 +327,7 @@ def get_swipe_deck_with_summary(user, limit: int = 25) -> tuple[list[dict], dict
     return cards, summary
 
 
-def _deck(user, limit: int) -> tuple[list[dict], list[list[str]]]:
+def _deck(user, limit: int) -> tuple[list[dict], list[list[str]], dict]:
     """
     Returns scored, ranked scholarship dicts for the next batch of swipe
     cards. Excludes anything the user has saved/liked, and anything
@@ -296,7 +342,8 @@ def _deck(user, limit: int) -> tuple[list[dict], list[list[str]]]:
     query = _active_not_expired_query(today)
     if excluded_ids:
         query = query.filter(~Scholarship.id.in_(excluded_ids))
-    candidates = query.all()
+    pre = _prefilter_hidden(query, user)
+    candidates = _prefiltered(query, user).all()
 
     affinities = preferences.get_tag_affinities(user)
     scored_bases = []
@@ -312,7 +359,7 @@ def _deck(user, limit: int) -> tuple[list[dict], list[list[str]]]:
 
     results = [_finalize(s, b, ev_pool, affinities) for s, b in scored_bases]
     results.sort(key=lambda card: card["final_score"], reverse=True)
-    return results[:limit], hidden
+    return results[:limit], hidden, pre
 
 
 def score_single(user, scholarship) -> dict:
