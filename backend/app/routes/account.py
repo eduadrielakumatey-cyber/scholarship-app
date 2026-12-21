@@ -12,7 +12,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.extensions import db
-from app.models import Answer, Application, Essay, User
+from app.models import Answer, Application, ApplicationKit, BragSheet, Essay, User
 
 account_bp = Blueprint("account", __name__, url_prefix="/api/account")
 
@@ -59,6 +59,10 @@ def export_data():
             {**a.to_dict(), "scholarship_title": a.scholarship.title if a.scholarship else None}
             for a in Application.query.filter_by(user_id=user.id)
         ],
+        "scout": {
+            "brag_sheet": {**sheet.to_dict(), "source_text": sheet.source_text} if (sheet := BragSheet.query.filter_by(user_id=user.id).first()) else None,
+            "application_kits": [k.to_dict() for k in ApplicationKit.query.filter_by(user_id=user.id)],
+        },
     })
 
 

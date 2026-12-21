@@ -18,6 +18,7 @@ import Detail from "./pages/Detail.jsx";
 import Stats from "./pages/Stats.jsx";
 import HowItWorks from "./pages/HowItWorks.jsx";
 import LinkDevice from "./pages/LinkDevice.jsx";
+import Scout from "./pages/Scout.jsx";
 import { Privacy, Terms, Cookies, Licenses } from "./pages/Legal.jsx";
 import StorageNotice from "./components/StorageNotice.jsx";
 import InstallPrompt from "./components/InstallPrompt.jsx";
@@ -88,6 +89,14 @@ function AppRoutes() {
         element={
           <RequireAuth>
             <ProfileSetup />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/scout"
+        element={
+          <RequireAuth>
+            <Scout />
           </RequireAuth>
         }
       />

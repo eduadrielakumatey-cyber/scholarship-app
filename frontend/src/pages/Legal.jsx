@@ -71,6 +71,13 @@ export function Privacy() {
           count how many times you use AI feedback each day (not what it said) to enforce the
           daily limit.
         </li>
+        <li>
+          <strong>Your brag sheet (optional):</strong> if you give Scout a resume or a list of
+          what you do, we keep its text (with emails, phone numbers and links removed first), the
+          experiences Scout pulled out of it, your answers to Scout's questions, and the
+          application kits Scout prepares. You can edit it any time, and deleting your profile
+          erases it.
+        </li>
 
         <li>
           <strong>Consent records:</strong> when you agreed to these policies and when you opted
@@ -97,7 +104,9 @@ export function Privacy() {
         for the website, Render for the server and Neon for the database), under contracts that
         limit their use of it. When you tap "Get AI feedback," that essay's text and the question
         it answers (never your name or profile) are sent to Anthropic, the company that makes
-        the Claude AI, to write the feedback. Anthropic processes it under its commercial terms,
+        the Claude AI, to write the feedback. When you use Scout, your brag sheet (contact details
+        removed) and the scholarship's details are sent the same way to find your best fits and
+        prepare application kits. Anthropic processes it under its commercial terms,
         which don't allow it to use your essay to train its AI models. Writing tips that aren't AI
         run on your own device and send nothing. We may also disclose information if the law
         requires it. If{" "}

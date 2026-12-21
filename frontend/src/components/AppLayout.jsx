@@ -20,12 +20,14 @@ import {
   Menu,
   PenLine,
   PlayCircle,
+  Sparkles,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { TOUR_DONE_KEY } from "./guide/GuideTour.jsx";
 
 const NAV_ITEMS = [
+  { to: "/scout", label: "Apply with Scout", Icon: Sparkles },
   { to: "/", label: "Discover", Icon: Compass, end: true },
   { to: "/saved", label: "Saved", Icon: Bookmark },
   { to: "/essays", label: "Essays", Icon: PenLine },

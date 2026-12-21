@@ -359,6 +359,7 @@ export default function ProfileSetup() {
     e.preventDefault();
     setError(null);
     setSaving(true);
+    const firstSetup = isStarting || !user?.profile_complete;
     try {
       if (isStarting) {
         await startOnDevice({ age_confirmed: ageConfirmed, accepted_terms: acceptedTerms });
@@ -370,7 +371,8 @@ export default function ProfileSetup() {
         county: form.state === "MD" ? form.county || null : null,
         demographics: form.demographics_consent ? form.demographics : [],
       });
-      navigate("/");
+      // A brand-new profile goes on to Scout's next step: the brag sheet.
+      navigate(firstSetup ? "/scout" : "/");
     } catch (err) {
       setError(err.message);
     } finally {

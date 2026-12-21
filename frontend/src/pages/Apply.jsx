@@ -7,6 +7,8 @@
 // the provider's own form (no app can submit those for you), so this page
 // walks through it: check you qualify, write the essay here (saved to your
 // essay library), copy it, open the official form, then mark it submitted.
+// Scout's application kit (checklist, attachments, drafted answers) sits
+// on top of the outside-scholarship steps.
 
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -14,6 +16,7 @@ import { CheckCircle2, ExternalLink, Trophy } from "lucide-react";
 import * as api from "../api/client.js";
 import EssayEditor, { wordCount } from "../components/EssayEditor.jsx";
 import QuestionList from "../components/QuestionList.jsx";
+import ScoutKit from "../components/ScoutKit.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const GRADE_LABELS = {
@@ -188,6 +191,8 @@ function OutsideApply({ s }) {
   const [submitted, setSubmitted] = useState(s.app_status === "submitted");
   const [error, setError] = useState(null);
   const needsEssay = s.essay_required === true;
+  // Bumped when Scout drafts answers, so the questions reload with them.
+  const [answersVersion, setAnswersVersion] = useState(0);
 
   async function markDone() {
     setError(null);
@@ -200,6 +205,8 @@ function OutsideApply({ s }) {
   }
 
   return (
+    <>
+    <ScoutKit scholarship={s} onBuilt={() => setAnswersVersion((v) => v + 1)} />
     <ol className="apply-steps">
       <li>
         <h2>Check you qualify</h2>
@@ -217,7 +224,7 @@ function OutsideApply({ s }) {
             {needsEssay && " Got an essay saved already? Start from it."}
           </p>
         )}
-        <QuestionList scholarship={s} />
+        <QuestionList key={answersVersion} scholarship={s} />
       </li>
 
       <li>
@@ -249,6 +256,7 @@ function OutsideApply({ s }) {
         {error && <p className="error-text" role="alert">{error}</p>}
       </li>
     </ol>
+    </>
   );
 }
 

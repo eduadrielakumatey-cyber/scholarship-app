@@ -14,3 +14,4 @@ marshmallow==3.21.3
 gunicorn==22.0.0
 pytest==8.2.2
 anthropic==2.7.0
+pypdf==7.3.1

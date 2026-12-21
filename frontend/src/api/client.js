@@ -107,6 +107,22 @@ async function request(path, { method = "GET", body, auth = true } = {}) {
   return data;
 }
 
+// File uploads: no JSON content type, so the browser sets the form boundary.
+async function upload(path, formData) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetchWhileWaking(`${BASE_URL}${path}`, { method: "POST", headers, body: formData });
+  if (response.status === 401) {
+    clearToken();
+    window.location.href = "/";
+    throw new Error("Your session ended. Please start again.");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
 // --- Auth ---
 // One tap, no email or password: makes a profile tied to this device.
 export const startOnDevice = (consents) =>
@@ -171,6 +187,23 @@ export const applyInApp = (id, fields) =>
 export const getMyApplication = (id) => request(`/api/scholarships/${id}/application`);
 export const withdrawApplication = (id) =>
   request(`/api/scholarships/${id}/application`, { method: "DELETE" });
+
+// --- Scout: brag sheet, best fits, application kits ---
+export const getScout = () => request("/api/scout");
+export const buildBragFromText = (text) => request("/api/scout/brag", { method: "POST", body: { text } });
+export const buildBragFromFile = (file, text = "") => {
+  const form = new FormData();
+  form.append("file", file);
+  if (text) form.append("text", text);
+  return upload("/api/scout/brag", form);
+};
+export const updateBrag = (fields) => request("/api/scout/brag", { method: "PUT", body: fields });
+export const deleteBrag = () => request("/api/scout/brag", { method: "DELETE" });
+export const getScoutMatches = (refresh = false) => request(`/api/scout/matches${refresh ? "?refresh=1" : ""}`);
+// Only Scout's saved picks, if it has fresh ones: never runs the AI.
+export const getCachedScoutMatches = () => request("/api/scout/matches?cached=1");
+export const getKit = (id) => request(`/api/scout/kit/${id}`);
+export const buildKit = (id) => request(`/api/scout/kit/${id}`, { method: "POST" });
 
 // --- Account (privacy controls) ---
 export const exportMyData = () => request("/api/account/export");

@@ -21,7 +21,7 @@ class BaseConfig:
     # Bump whenever the Terms of Service or Privacy Policy materially change
     # (keep in sync with LEGAL_VERSION in frontend/src/legal/siteInfo.js).
     # Stored on each user at signup as a record of what they agreed to.
-    TERMS_VERSION = "2026-11-10"
+    TERMS_VERSION = "2026-12-20"
 
     # 🔥 FIX: NO FALLBACK DATABASE (prevents fake scholar_user issue)
     # Some hosts (Railway, Heroku) hand out DATABASE_URL with the old
@@ -54,6 +54,8 @@ class BaseConfig:
     # "Write my draft here" (AI first drafts). Same API key, its own model.
     DRAFT_MODEL = os.environ.get("DRAFT_MODEL", "claude-haiku-5-5")
     DRAFT_DAILY_LIMIT = int(os.environ.get("DRAFT_DAILY_LIMIT", "0"))
+    # Scout (brag sheets, best fits, application kits). Same API key.
+    SCOUT_MODEL = os.environ.get("SCOUT_MODEL", "claude-haiku-5-5")
     AI_FAIR_USE_CAP = int(os.environ.get("AI_FAIR_USE_CAP", "100"))
 
     # Unlocks /admin (approving sponsor-posted scholarships). Unset = admin off.

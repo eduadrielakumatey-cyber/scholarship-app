@@ -24,16 +24,19 @@ from app.services.draft import get_draft
 coach_bp = Blueprint("coach", __name__, url_prefix="/api/coach")
 
 
+# Scout's kinds ("brag", "match", "kit"; see app/routes/scout.py) have no
+# limit of their own, only the fair-use cap.
 LIMITS = {"feedback": "COACH_DAILY_LIMIT", "draft": "DRAFT_DAILY_LIMIT"}
 
 
 def _limit(kind="feedback") -> int:
     """The per-24-hours limit; 0 in config = unlimited (the fair-use cap)."""
-    return current_app.config[LIMITS[kind]] or current_app.config.get("AI_FAIR_USE_CAP", 100)
+    configured = current_app.config[LIMITS[kind]] if kind in LIMITS else 0
+    return configured or current_app.config.get("AI_FAIR_USE_CAP", 100)
 
 
 def _unlimited(kind="feedback") -> bool:
-    return not current_app.config[LIMITS[kind]]
+    return not (current_app.config[LIMITS[kind]] if kind in LIMITS else 0)
 
 
 def _remaining(user_id, kind="feedback") -> int:

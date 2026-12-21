@@ -17,5 +17,6 @@ from app.models.essay import Essay
 from app.models.application import Application
 from app.models.answer import Answer
 from app.models.coach_use import CoachUse
+from app.models.scout import ApplicationKit, BragSheet
 
-__all__ = ["User", "Scholarship", "Interaction", "DeviceLink", "Essay", "Application", "Answer", "CoachUse"]
+__all__ = ["User", "Scholarship", "Interaction", "DeviceLink", "Essay", "Application", "Answer", "CoachUse", "BragSheet", "ApplicationKit"]
