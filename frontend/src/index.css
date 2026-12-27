@@ -5665,6 +5665,14 @@ body.rich-focus-open {
 .scout-questions { margin-bottom: 10px; }
 .scout-questions h3, .scout-kit h3, .kit-missing h3 { font-size: 1rem; margin: 16px 0 6px; }
 .scout-questions__why { font-weight: 400; opacity: 0.65; font-size: 0.85rem; }
+.scout-questions__count { display: block; font-weight: 400; opacity: 0.65; font-size: 0.85rem; margin-bottom: 4px; }
+.scout-questions__progress { height: 6px; margin: 0 0 14px; border-radius: 3px; overflow: hidden; background: rgba(var(--tint-rgb), 0.12); }
+.scout-questions__progress span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.2s ease; }
+.scout-questions__actions { display: flex; align-items: center; gap: 16px; }
+.scout-questions__actions .primary-button, .scout-questions__actions .secondary-button { width: auto; margin: 0; }
+.scout-questions summary { cursor: pointer; font-size: 0.9rem; }
+.scout-questions__list { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.scout-questions__list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 0.9rem; }
 
 .scout-matches, .scout-kits { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
 .scout-match {

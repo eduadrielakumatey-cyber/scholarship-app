@@ -181,16 +181,114 @@ function ItemEditor({ item, onSave, onCancel }) {
   );
 }
 
-function BragSheet({ sheet, onChange }) {
-  const [editing, setEditing] = useState(null); // index, or "new"
-  const [answers, setAnswers] = useState(() => (sheet.questions || []).map((q) => q.answer || ""));
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState(null);
+// Scout's follow-up questions, one at a time so they never look like a wall
+// of homework. Every one can be skipped. Moving on saves in the background.
+function QuestionSteps({ questions, onSave }) {
+  const total = questions.length;
+  const [answers, setAnswers] = useState(() => Object.fromEntries(questions.map((q) => [q.question, q.answer || ""])));
+  const [at, setAt] = useState(() => {
+    const first = questions.findIndex((q) => !q.answer);
+    return first < 0 ? total : first; // total = the summary
+  });
+  const [fixing, setFixing] = useState(false); // opened from the summary: go back there after
+  const [failed, setFailed] = useState(false);
+  const inputRef = useRef(null);
+  const moved = useRef(false);
+  const sent = useRef(JSON.stringify(answers));
+  const queue = useRef(Promise.resolve());
 
   useEffect(() => {
-    setAnswers((sheet.questions || []).map((q) => q.answer || ""));
-  }, [sheet.questions]);
+    if (moved.current) inputRef.current?.focus();
+  }, [at]);
+
+  // Saves run one after another, so an older one can't overwrite a newer one.
+  function commit() {
+    const snapshot = JSON.stringify(answers);
+    if (snapshot === sent.current) return;
+    sent.current = snapshot;
+    const body = questions.map((q) => ({ ...q, answer: (answers[q.question] || "").trim() }));
+    queue.current = queue.current.then(async () => {
+      const ok = await onSave(body);
+      if (!ok) sent.current = null;
+      setFailed(!ok);
+    });
+  }
+
+  function go(index) {
+    commit();
+    moved.current = true;
+    setFixing(false);
+    setAt(index);
+  }
+
+  function next() {
+    const following = questions.findIndex((q, i) => i > at && !(answers[q.question] || "").trim());
+    go(fixing || following < 0 ? total : following);
+  }
+
+  const answered = questions.filter((q) => (answers[q.question] || "").trim()).length;
+  const retry = failed && (
+    <button type="button" className="text-link-button" onClick={commit}>Your answers didn't save. Try again</button>
+  );
+
+  if (at >= total) {
+    return (
+      <div className="scout-questions">
+        <h3>{answered === total ? "Scout knows your story" : `You answered ${answered} of ${total} questions`}</h3>
+        <p className="field-help">Scout uses these in your drafts. You can change them or answer more anytime.</p>
+        <details>
+          <summary>See my answers</summary>
+          <ul className="scout-questions__list">
+            {questions.map((q, i) => (
+              <li key={q.question}>
+                <span>{q.question}</span>
+                <button type="button" className="text-link-button" aria-label={`${(answers[q.question] || "").trim() ? "Edit" : "Answer"}: ${q.question}`}
+                  onClick={() => { go(i); setFixing(true); }}>
+                  {(answers[q.question] || "").trim() ? "Edit" : "Answer"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+        {retry}
+      </div>
+    );
+  }
+
+  const q = questions[at];
+  const text = answers[q.question] || "";
+  return (
+    <div className="scout-questions">
+      <h3>Help Scout know you better <span className="scout-questions__why">(optional)</span></h3>
+      <div className="scout-questions__progress" aria-hidden="true">
+        <span style={{ width: `${((at + 1) / total) * 100}%` }} />
+      </div>
+      <div className="field-group">
+        <label htmlFor="scout-q">
+          <span className="scout-questions__count">Question {at + 1} of {total}</span>
+          {q.question}
+        </label>
+        <textarea id="scout-q" ref={inputRef} rows={3} maxLength={1500} value={text} placeholder="A sentence or two is plenty."
+          onChange={(e) => setAnswers({ ...answers, [q.question]: e.target.value })} />
+        {q.why && <p className="field-help">Helps with: {q.why}</p>}
+      </div>
+      <div className="scout-questions__actions">
+        <button type="button" className={text.trim() ? "primary-button" : "secondary-button"} onClick={next}>
+          {text.trim() ? "Save" : "Skip"}
+        </button>
+        {at > 0 && !fixing && (
+          <button type="button" className="text-link-button" onClick={() => go(at - 1)}>Back</button>
+        )}
+      </div>
+      {retry}
+    </div>
+  );
+}
+
+function BragSheet({ sheet, onChange }) {
+  const [editing, setEditing] = useState(null); // index, or "new"
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
 
   async function save(fields) {
     setError(null);
@@ -212,17 +310,6 @@ function BragSheet({ sheet, onChange }) {
     else items[index] = item;
     if (await save({ items })) setEditing(null);
   }
-
-  async function saveAnswers() {
-    const questions = sheet.questions.map((q, i) => ({ ...q, answer: answers[i] || "" }));
-    if (await save({ questions })) {
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    }
-  }
-
-  const unanswered = (sheet.questions || []).filter((q, i) => !(answers[i] || "").trim()).length;
-  const changed = (sheet.questions || []).some((q, i) => (q.answer || "") !== (answers[i] || ""));
 
   return (
     <div className="scout-sheet">
@@ -254,26 +341,7 @@ function BragSheet({ sheet, onChange }) {
       </ul>
 
       {sheet.questions?.length > 0 && (
-        <div className="scout-questions">
-          <h3>Tell Scout what your files miss</h3>
-          <p className="field-help">
-            Scholarship essays ask about these. Answer the ones you can in a sentence or two; skip any you don't want to share.
-          </p>
-          {sheet.questions.map((q, i) => (
-            <div className="field-group" key={q.question}>
-              <label htmlFor={`scout-q-${i}`}>
-                {q.question}
-                {q.why && <span className="scout-questions__why"> · {q.why}</span>}
-              </label>
-              <textarea id={`scout-q-${i}`} rows={2} maxLength={1500} value={answers[i] || ""}
-                onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} />
-            </div>
-          ))}
-          <button type="button" className="secondary-button" disabled={saving || !changed} onClick={saveAnswers}>
-            {saved ? "Saved" : saving ? "Saving..." : "Save my answers"}
-          </button>
-          {unanswered > 0 && !changed && <span className="field-help"> {unanswered} left to answer</span>}
-        </div>
+        <QuestionSteps questions={sheet.questions} onSave={(questions) => save({ questions })} />
       )}
       {error && <p className="error-text" role="alert">{error}</p>}
     </div>
