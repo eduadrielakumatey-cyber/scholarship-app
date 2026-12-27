@@ -165,7 +165,8 @@ function Question({ q, index, value, essays, onChange, status, scholarshipId, sc
   );
 }
 
-export default function QuestionList({ scholarship }) {
+// answersVersion goes up when Scout drafts answers, to load them in.
+export default function QuestionList({ scholarship, answersVersion = 0 }) {
   const questions = scholarship.questions || [];
   const [answers, setAnswers] = useState({});
   const [status, setStatus] = useState({});
@@ -174,7 +175,16 @@ export default function QuestionList({ scholarship }) {
   const latest = useRef({});
 
   useEffect(() => {
-    api.getAnswers(scholarship.id).then(({ answers: a }) => setAnswers(a || {})).catch(() => {});
+    api.getAnswers(scholarship.id)
+      .then(({ answers: a }) => {
+        // Anything typed on this visit wins over what the server sent.
+        const typed = Object.entries(latest.current).filter(([, body]) => htmlToText(body).trim());
+        setAnswers({ ...(a || {}), ...Object.fromEntries(typed) });
+      })
+      .catch(() => {});
+  }, [scholarship.id, answersVersion]);
+
+  useEffect(() => {
     api.getEssays().then(({ results }) => setEssays(results)).catch(() => {});
   }, [scholarship.id]);
 

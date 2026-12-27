@@ -12,10 +12,12 @@ import "@fontsource/libre-franklin/600.css";
 import "@fontsource/libre-franklin/700.css";
 import "./index.css";
 import { setupPwa } from "./pwa.js";
-import { wakeServer } from "./api/client.js";
+import { getToken, loadScout, wakeServer } from "./api/client.js";
 
 setupPwa();
 wakeServer();
+// Opened straight on Scout: fetch its data alongside the profile, not after it.
+if (window.location.pathname === "/scout" && getToken()) loadScout().catch(() => {});
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -7,7 +7,7 @@
 // reload them.
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CheckSquare, Paperclip, RefreshCw, Sparkles, Square } from "lucide-react";
 import * as api from "../api/client.js";
 
@@ -72,20 +72,46 @@ function MissingInfo({ questions, onSaved }) {
 }
 
 export default function ScoutKit({ scholarship, onBuilt }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Set by "Prep my application" on the Scout page: build the kit on arrival.
+  const autoPrep = Boolean(location.state?.prep);
   const [kit, setKit] = useState(undefined); // undefined = loading, null = none yet
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(autoPrep);
   const [error, setError] = useState(null);
   const [checks, toggle] = useChecks(scholarship.id);
 
   useEffect(() => {
-    api.getKit(scholarship.id).then((d) => setKit(d.kit)).catch(() => setKit(null));
+    // Used once: a page refresh shouldn't start (and pay for) another build.
+    if (autoPrep) navigate(location.pathname, { replace: true, state: null });
+    const running = api.pendingKit(scholarship.id);
+    if (running) {
+      finish(running);
+      return undefined;
+    }
+    let live = true;
+    api.getKit(scholarship.id)
+      .then((d) => {
+        if (!live) return;
+        setKit(d.kit);
+        if (autoPrep && !d.kit) build();
+        else setBusy(false);
+      })
+      .catch(() => {
+        if (!live) return;
+        setKit(null);
+        setBusy(false);
+      });
+    return () => { live = false; };
   }, [scholarship.id]);
 
-  async function build() {
+  const build = () => finish(api.buildKit(scholarship.id));
+
+  async function finish(building) {
     setError(null);
     setBusy(true);
     try {
-      const d = await api.buildKit(scholarship.id);
+      const d = await building;
       setKit(d.kit);
       onBuilt?.();
     } catch (err) {
@@ -95,7 +121,23 @@ export default function ScoutKit({ scholarship, onBuilt }) {
     }
   }
 
-  if (kit === undefined) return null;
+  if (!kit && busy) {
+    return (
+      <div className="scout-kit scout-kit--empty" role="status">
+        <Sparkles size={20} aria-hidden="true" />
+        <div>
+          <strong>Scout is prepping your application...</strong>
+          <p className="field-help">
+            Your checklist and drafted answers will show up here when they're ready. You can read the
+            requirements below or start answering while you wait.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Still undefined after a failed build: fall through and show the error.
+  if (kit === undefined && !error) return null;
 
   if (!kit) {
     return (
@@ -111,8 +153,8 @@ export default function ScoutKit({ scholarship, onBuilt }) {
               {error} {/first/i.test(error) && <Link to="/scout">Go to Scout</Link>}
             </p>
           )}
-          <button type="button" className="primary-button" onClick={build} disabled={busy}>
-            {busy ? "Scout is prepping..." : "Prep it with Scout"}
+          <button type="button" className="primary-button" onClick={build}>
+            Prep it with Scout
           </button>
         </div>
       </div>

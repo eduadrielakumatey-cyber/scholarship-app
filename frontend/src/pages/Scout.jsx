@@ -314,20 +314,8 @@ function FilesStep({ user, sheet, setSheet }) {
 
 function MatchCard({ card }) {
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  async function prep() {
-    setError(null);
-    setBusy(true);
-    try {
-      await api.buildKit(card.id);
-      navigate(`/apply/${card.id}`);
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
-  }
+  // Open the application right away; its page builds the kit and shows progress.
+  const prep = () => navigate(`/apply/${card.id}`, { state: { prep: true } });
 
   return (
     <li className="scout-match">
@@ -338,12 +326,11 @@ function MatchCard({ card }) {
       <span className="scout-match__meta">{card.organization} · {due(card.deadline)}{card.essay_required ? " · Essay" : ""}</span>
       <p className="scout-match__why"><Sparkles size={14} aria-hidden="true" /> {card.fit_reason}</p>
       <div className="scout-match__actions">
-        <button type="button" className="primary-button" onClick={prep} disabled={busy}>
-          {busy ? "Scout is prepping..." : "Prep my application"}
+        <button type="button" className="primary-button" onClick={prep}>
+          Prep my application
         </button>
         <Link to={`/scholarship/${card.id}`} className="secondary-button">Details</Link>
       </div>
-      {error && <p className="error-text" role="alert">{error}</p>}
     </li>
   );
 }
@@ -373,6 +360,12 @@ function SearchStep({ sheet, enabled }) {
       .catch(() => {});
     return () => { live = false; };
   }, [sheet?.updated_at, ready]);
+
+  // The Apply page carries the text editor; have it ready before "Prep" is tapped.
+  const hasPicks = Boolean(state.results?.length);
+  useEffect(() => {
+    if (hasPicks) import("./Apply.jsx").catch(() => {});
+  }, [hasPicks]);
 
   return (
     <Step n={3} label="Search" title="Scout finds your best fits" done={Boolean(state.results?.length)} open={ready}>
@@ -456,20 +449,30 @@ function SubmitStep({ ready }) {
 
 export default function Scout() {
   const { user } = useAuth();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(api.peekScout);
   const [error, setError] = useState(null);
 
+  // Show what's already in memory, then refresh it in the background.
   useEffect(() => {
-    api.getScout().then(setData).catch((err) => setError(err.message));
+    let live = true;
+    api.loadScout()
+      .then((d) => live && setData(d))
+      .catch((err) => live && !api.peekScout() && setError(err.message));
+    return () => { live = false; };
   }, []);
 
-  const setSheet = (sheet) => setData((d) => ({ ...d, sheet }));
+  function setSheet(sheet) {
+    const next = { ...(api.peekScout() || data), sheet };
+    api.cacheScout(next);
+    setData(next);
+  }
   const sheet = data?.sheet;
   const kits = data?.kits || [];
 
   let mood = "happy";
   let message = "Hi! I'll walk you through applying, one step at a time.";
   if (!user?.profile_complete) message = "First, tell me a bit about your goals.";
+  else if (!data) { /* still loading: keep the greeting */ }
   else if (!sheet?.items?.length) { mood = "curious"; message = "Show me your resume, or just tell me what you do."; }
   else if (!kits.length) { mood = "excited"; message = "Nice brag sheet! Let's find where you'd shine."; }
   else { mood = "excited"; message = "Your applications are coming together. Keep going!"; }
@@ -485,16 +488,22 @@ export default function Scout() {
         stay in charge of every word.
       </p>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {!data && !error && <p className="page-subtitle">Loading...</p>}
-      {data && (
-        <div className="scout-steps">
-          <GoalsStep user={user} />
-          <FilesStep user={user} sheet={sheet} setSheet={setSheet} />
-          <SearchStep sheet={sheet} enabled={data.enabled} />
-          <ApplyStep kits={kits} ready={Boolean(sheet?.items?.length)} />
-          <SubmitStep ready={kits.length > 0} />
-        </div>
-      )}
+      <div className="scout-steps">
+        <GoalsStep user={user} />
+        {!data && !error && (
+          <Step n={2} label="Files" title="Give Scout your stuff" done={false} open>
+            <p className="field-help" role="status">Getting your brag sheet...</p>
+          </Step>
+        )}
+        {data && (
+          <>
+            <FilesStep user={user} sheet={sheet} setSheet={setSheet} />
+            <SearchStep sheet={sheet} enabled={data.enabled} />
+            <ApplyStep kits={kits} ready={Boolean(sheet?.items?.length)} />
+            <SubmitStep ready={kits.length > 0} />
+          </>
+        )}
+      </div>
     </div>
   );
 }

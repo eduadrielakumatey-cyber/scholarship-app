@@ -224,7 +224,7 @@ function OutsideApply({ s }) {
             {needsEssay && " Got an essay saved already? Start from it."}
           </p>
         )}
-        <QuestionList key={answersVersion} scholarship={s} />
+        <QuestionList scholarship={s} answersVersion={answersVersion} />
       </li>
 
       <li>

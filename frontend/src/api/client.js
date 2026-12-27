@@ -203,7 +203,66 @@ export const getScoutMatches = (refresh = false) => request(`/api/scout/matches$
 // Only Scout's saved picks, if it has fresh ones: never runs the AI.
 export const getCachedScoutMatches = () => request("/api/scout/matches?cached=1");
 export const getKit = (id) => request(`/api/scout/kit/${id}`);
-export const buildKit = (id) => request(`/api/scout/kit/${id}`, { method: "POST" });
+// Kits being built right now, so leaving the Apply page and coming back
+// picks up the same build instead of paying for a second one.
+const kitBuilds = new Map();
+export const pendingKit = (id) => kitBuilds.get(String(id));
+export function buildKit(id) {
+  const key = String(id);
+  const promise = request(`/api/scout/kit/${id}`, { method: "POST" })
+    .then((d) => {
+      scoutVersion += 1;
+      scoutCache.at = 0; // the kits list changed: refetch it next time
+      return d;
+    })
+    .finally(() => {
+      if (kitBuilds.get(key) === promise) kitBuilds.delete(key);
+    });
+  kitBuilds.set(key, promise);
+  return promise;
+}
+
+// The Scout page's data is kept in memory so the page opens instantly;
+// loadScout() fetches it early and refreshes it. Tied to the token, so
+// switching profiles never shows someone else's.
+const SCOUT_FRESH_MS = 10_000;
+let scoutCache = { token: null, data: null, at: 0 };
+let scoutLoad = null; // { token, promise } while a request is running
+let scoutVersion = 0; // goes up with every local change, so older responses are dropped
+
+export function peekScout() {
+  return scoutCache.token === getToken() ? scoutCache.data : null;
+}
+
+export function cacheScout(data) {
+  scoutVersion += 1;
+  scoutCache = { token: getToken(), data, at: Date.now() };
+}
+
+export function loadScout() {
+  const token = getToken();
+  const cached = peekScout();
+  if (cached && Date.now() - scoutCache.at < SCOUT_FRESH_MS) return Promise.resolve(cached);
+  if (scoutLoad?.token === token) return scoutLoad.promise;
+  const version = scoutVersion;
+  const promise = getScout()
+    .then((data) => {
+      if (token !== getToken()) return data;
+      const current = peekScout();
+      if (version !== scoutVersion && current) return current;
+      // Same brag sheet: keep the same object, so a refresh never resets
+      // answers the student is typing.
+      const same = current?.sheet && current.sheet.updated_at === data.sheet?.updated_at;
+      const next = same ? { ...data, sheet: current.sheet } : data;
+      scoutCache = { token, data: next, at: version === scoutVersion ? Date.now() : 0 };
+      return next;
+    })
+    .finally(() => {
+      if (scoutLoad?.promise === promise) scoutLoad = null;
+    });
+  scoutLoad = { token, promise };
+  return promise;
+}
 
 // --- Account (privacy controls) ---
 export const exportMyData = () => request("/api/account/export");

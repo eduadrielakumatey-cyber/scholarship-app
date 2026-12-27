@@ -23,6 +23,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { loadScout, peekScout } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { TOUR_DONE_KEY } from "./guide/GuideTour.jsx";
 
@@ -51,6 +52,11 @@ export default function AppLayout({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const firstLinkRef = useRef(null);
   const menuButtonRef = useRef(null);
+
+  // Fetch Scout's data ahead of time, so "Apply with Scout" opens instantly.
+  useEffect(() => {
+    if (user && !peekScout()) loadScout().catch(() => {});
+  }, [user]);
 
   // Close the drawer whenever the route changes (i.e. a link was tapped).
   useEffect(() => {
